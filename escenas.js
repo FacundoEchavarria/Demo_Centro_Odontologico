@@ -4,6 +4,8 @@
   const mueve = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Sin escenas fijas, cada pieza muestra un solo cuadro.
   const quieta = () => !raiz.classList.contains('anima');
+  const tactil = matchMedia('(pointer: coarse)').matches;
+  const angosta = matchMedia('(max-width: 800px), (max-aspect-ratio: 1/1)');
   const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const interpolar = (x, xs, ys) => {
     const i = Math.max(1, xs.findIndex((v) => x <= v));
@@ -16,15 +18,26 @@
     const ctx = canvas.getContext('2d');
     const { cuadros, total } = canvas.dataset;
     const imgs = [];
+    let cerca = true;
+    // En el celular los cuadros se guardan ya decodificados y más chicos: dibujarlos no traba el scroll.
+    if (tactil) { canvas.width = 480; canvas.height = 600; }
+    const preparar = async (img) => {
+      await img.decode();
+      if (!tactil) return img;
+      return createImageBitmap(img, { resizeWidth: 480, resizeHeight: 600, resizeQuality: 'high' }).catch(() => img);
+    };
     let pedido = quieta() ? reposo : 0;
     let dibujado = -1;
 
     const cargar = (i) => new Promise((ok) => {
-      if (imgs[i]) return ok();
+      if (imgs[i] || (!cerca && i !== reposo)) return ok();
       const img = new Image();
-      img.onload = () => { imgs[i] = img; dibujar(pedido); ok(); };
-      img.onerror = ok;
       img.src = `${cuadros}/${String(i).padStart(3, '0')}.webp`;
+      preparar(img).then((lista) => {
+        if (!cerca && i !== reposo) return lista.close?.();
+        imgs[i] = lista;
+        dibujar(pedido);
+      }).catch(() => {}).then(ok);
     });
 
     // Usa el cuadro cargado más cercano mientras llega el resto.
@@ -52,7 +65,14 @@
         await Promise.all(tanda);
       }
     }
-    return { dibujar, cargarTodo, reposar: () => dibujar(reposo), total: Number(total) };
+    // Lejos de la pantalla se libera la memoria; al volver se cargan de nuevo.
+    function acercar(si) {
+      if (si === cerca) return;
+      cerca = si;
+      if (si) return cargarTodo();
+      imgs.forEach((img, i) => { if (i !== reposo) { img.close?.(); delete imgs[i]; } });
+    }
+    return { dibujar, cargarTodo, acercar, reposar: () => dibujar(reposo), total: Number(total) };
   }
 
   const viaje = document.getElementById('viaje');
@@ -64,6 +84,13 @@
     if (es.some((x) => x.isIntersecting)) { ob.disconnect(); tornillo.cargarTodo(); }
   }, { rootMargin: '200% 0px' }).observe(implante);
   if (!mueve) return;
+  if (tactil) {
+    for (const [seccion, p] of [[viaje, muela], [implante, tornillo]]) {
+      new IntersectionObserver((es) => {
+        if (seccion.classList.contains('lista')) p.acercar(es.at(-1).isIntersecting);
+      }, { rootMargin: '200% 0px' }).observe(seccion);
+    }
+  }
 
   const de = (c) => [...viaje.querySelectorAll(c)];
   // Cada capa ocupa su tramo del recorrido, sin huecos entre una y otra.
@@ -85,9 +112,16 @@
   });
   const macro = document.querySelector('.macro');
 
-  const avance = (el) => {
+  // Se mide contra la escena y no contra la ventana, que cambia de alto con la barra del navegador.
+  const avance = (el) => lim(-el.getBoundingClientRect().top / (el.offsetHeight - el.querySelector('.escena').offsetHeight));
+  const seVe = (el) => {
     const r = el.getBoundingClientRect();
-    return lim(-r.top / (r.height - innerHeight));
+    return r.bottom > 0 && r.top < innerHeight;
+  };
+  // En el celular la animación tiene un tope de velocidad: un envión no se saltea etapas.
+  const seguir = (p, meta, k, tope, visible) => {
+    if (!visible || Math.abs(meta - p) < 0.0004) return meta;
+    return p + lim((meta - p) * k, -tope, tope);
   };
   let pv = avance(viaje);
   let pi = avance(implante);
@@ -103,15 +137,29 @@
       return;
     }
     // Suavizado por tiempo: tarda lo mismo en pantallas rápidas y lentas.
-    const k = 1 - Math.exp(-Math.min(ahora - antes, 100) / 90);
+    const dt = Math.min(ahora - antes, 100);
+    const k = 1 - Math.exp(-dt / (tactil ? 120 : 90));
+    const tope = tactil ? dt * 0.0006 : 1;
     antes = ahora;
     const mv = avance(viaje);
     const mi = avance(implante);
-    pv += (mv - pv) * k;
-    pi += (mi - pi) * k;
-    if (Math.abs(mv - pv) < 0.0004) pv = mv;
-    if (Math.abs(mi - pi) < 0.0004) pi = mi;
+    const conViaje = seVe(viaje);
+    const conImplante = seVe(implante);
+    const alMacro = macro.getBoundingClientRect().top;
+    const alImplante = implante.getBoundingClientRect().top;
+    pv = seguir(pv, mv, k, tope, conViaje);
+    pi = seguir(pi, mi, k, tope, conImplante);
 
+    if (conViaje) moverViaje();
+    if (conImplante) (angosta.matches ? armarPorEtapas : armarImplante)();
+    macro.style.setProperty('--ver', lim((innerHeight * 0.95 - alMacro) / (innerHeight * 0.8)));
+    if (!tactil) implante.style.setProperty('--ver', lim((innerHeight - alImplante) / (innerHeight * 0.85)));
+
+    if (pv !== mv || pi !== mi) requestAnimationFrame(cuadro);
+    else activo = false;
+  }
+
+  function moverViaje() {
     const u = interpolar(pv, [0, 0.15, 0.37, 0.4, 0.57, 0.63, 0.82, 0.92, 1], [0, 0.28, 0.38, 0.4, 0.46, 0.62, 0.71, 0.97, 1]);
     muela.dibujar(Math.round(u * (muela.total - 1)));
     for (const [els, a, b] of pasos) for (const el of els) el.classList.toggle('activo', pv >= a && pv <= b);
@@ -122,7 +170,21 @@
       li.classList.toggle('activo', pv >= a && pv <= b);
     });
     viaje.style.setProperty('--pulpa-luz', lim((pv - 0.55) / 0.08) - lim((pv - 0.82) / 0.05));
+  }
 
+  // Pantallas angostas: las tres etapas siempre a la vista, y se abre la que se está armando.
+  function armarPorEtapas() {
+    const u = interpolar(pi, [0, 0.2, 0.46, 0.56, 0.82, 1], [0, 0.1, 0.5, 0.5, 1, 1]);
+    tornillo.dibujar(Math.round(u * (tornillo.total - 1)));
+    implante.classList.remove('resalta', 'completo');
+    partes.forEach((li, i) => {
+      li.classList.add('activo');
+      li.classList.toggle('actual', i === Math.min(2, Math.floor(pi * 3)));
+      li.style.setProperty('--p', lim(pi * 3 - i));
+    });
+  }
+
+  function armarImplante() {
     tornillo.dibujar(Math.round(lim(pi / 0.5) * (tornillo.total - 1)));
     partes.forEach((li, i) => li.classList.toggle('activo', pi >= [0, 0.17, 0.34][i]));
     const q = lim((pi - 0.54) / 0.4) * bloques.length;
@@ -133,13 +195,6 @@
     implante.dataset.foco = q > 0 && !fin ? foco : '';
     partes.forEach((li, i) => li.classList.toggle('foco', q > 0 && i === foco));
     bloques.forEach((ps, i) => ps.forEach((s, n) => s.classList.toggle('on', (q - i) * 1.25 > (n + 0.5) / ps.length)));
-
-    const m = macro.getBoundingClientRect();
-    macro.style.setProperty('--ver', lim((innerHeight * 0.95 - m.top) / (innerHeight * 0.8)));
-    implante.style.setProperty('--ver', lim((innerHeight - implante.getBoundingClientRect().top) / (innerHeight * 0.85)));
-
-    if (pv !== mv || pi !== mi) requestAnimationFrame(cuadro);
-    else activo = false;
   }
   const mover = () => { if (!activo) { activo = true; antes = performance.now(); requestAnimationFrame(cuadro); } };
   addEventListener('scroll', mover, { passive: true });
@@ -153,5 +208,7 @@
     }
     mover();
   });
+  // Estado inicial de las dos piezas, aunque todavía no se vean.
+  if (!quieta()) { moverViaje(); (angosta.matches ? armarPorEtapas : armarImplante)(); }
   mover();
 })();

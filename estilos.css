@@ -433,8 +433,8 @@ details p { max-width: 38em; padding-bottom: 1.6rem; color: var(--gris); }
 
 /* Celulares bajos: menos altura para la pieza y una parte del implante por vez. */
 @media (max-width: 800px) and (max-height: 760px) {
-  .anima .viaje .escena { --arriba: calc(4.75rem + 27svh); }
-  .anima .viaje .pieza { top: 5rem; height: 29svh; }
+  .anima .viaje .escena { --arriba: calc(4.75rem + 30svh); }
+  .anima .viaje .pieza { top: 4.75rem; height: 33svh; }
   .paso .frase { font-size: 1.5rem; }
   .anima .indice { display: none; }
   .paso dl { margin-top: .6rem; padding-top: .6rem; }
@@ -448,12 +448,6 @@ details p { max-width: 38em; padding-bottom: 1.6rem; color: var(--gris); }
   .panel p { font-size: 1rem; }
   .paso p { font-size: 1rem; }
   .paso .boton { min-height: 3rem; margin-top: 1rem; }
-  .anima .implante .pieza { height: 34vh; }
-  .anima .implante ul { display: grid; }
-  .anima .implante li { grid-area: 1 / 1; opacity: 0; }
-  .anima .implante li.activo:has(+ li.activo) { opacity: 0; }
-  .anima .resalta li.activo { opacity: 0; }
-  .anima .resalta li.foco { opacity: 1; }
 }
 
 /* Cartas, visita y equipo en pantallas angostas */
@@ -520,4 +514,69 @@ html:not(.anima) .viaje :is(h2.gigante, .cierre) { margin-top: 4.5rem; }
   html:not(.anima) h1.gigante { font-size: min(21.5vw, 9rem); }
   html:not(.anima) .paso.inicio { max-width: 55%; margin-top: .75rem; }
   html:not(.anima) .paso.inicio .boton { margin-top: 1rem; }
+}
+
+/* Implante en vertical: tres etapas con su barra de avance, y el texto de la que se arma. */
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  .anima .implante .pieza { height: 40svh; mask-image: none; }
+  .anima .implante ul { margin: .5rem 0; }
+  .anima .implante li { position: relative; max-width: none; padding: .7rem 0 .8rem; }
+  .anima .implante li::before, .anima .implante li::after { content: ''; position: absolute; inset: 0 0 auto; height: 3px; border-radius: 2px; background: #2C5C69; }
+  .anima .implante li::after { background: var(--accion); transform: scaleX(var(--p, 0)); transform-origin: left; }
+  .anima .implante h3 { transition: color .4s; }
+  .anima .implante li p { max-height: 0; overflow: hidden; opacity: 0; transition: max-height .5s var(--salida), opacity .3s; }
+  .anima .implante .actual h3 { color: var(--accion); }
+  .anima .implante .actual p { max-height: 6rem; opacity: 1; }
+}
+@media (max-width: 800px) and (max-height: 760px) {
+  .anima .implante .escena { padding-block: 1rem 4.5rem; gap: .75rem; }
+  .anima .implante .pieza { height: 36svh; }
+  .anima .implante h2 { font-size: 1.75rem; }
+  .implante .aclara { font-size: .9375rem; line-height: 1.4; }
+}
+
+/* Con el dedo: el scroll frena en cada etapa y se evitan los efectos que más trabajo dan al teléfono. */
+.freno { display: none; }
+@media (pointer: coarse) {
+  html.anima { scroll-snap-type: y proximity; }
+  .anima .freno { position: absolute; top: calc((100% - 100svh) * var(--en)); left: 0; display: block; width: 1px; height: 1px; scroll-snap-align: start; scroll-snap-stop: always; pointer-events: none; }
+  .anima .implante, .anima .macro { clip-path: none; }
+  .anima .letra, .anima .activo .letra, .anima .visita li:not(.activo) img { filter: none; }
+  .anima .viaje .pieza, .luz::after, .anima .macro img { will-change: transform, opacity; }
+}
+
+/* Celulares: los modelos mandan en las cartas de motivos y en los tratamientos. */
+@media (max-width: 640px) {
+  .motivos .opcion > span { min-height: 13.25rem; }
+  .motivos .opcion img { top: -.5rem; right: -1.25rem; height: 10.5rem; }
+  .motivos .opcion img[width="760"] { top: .4rem; right: .25rem; height: 9.5rem; }
+  .motivos .opcion:last-child img { top: 0; right: 0; height: 12.5rem; }
+  .anima .escenario { height: auto; min-height: 0; padding: 2.5rem var(--margen) 1rem; gap: 1.25rem; }
+  .escenario h2 { font-size: 2rem; }
+  .anima .paneles { flex: none; gap: .5rem; height: 47.5rem; }
+  .anima .panel { --alto: 19rem; flex-basis: 3.75rem; scroll-margin-block: 1rem 5rem; }
+  .anima .panel img { left: 86%; scale: .21; }
+  .anima .panel.c-ortodoncia img { left: 86%; scale: .21; }
+  .anima .panel.activo img { top: 9.75rem; left: 50%; scale: 1; }
+  .anima .panel.activo.c-ortodoncia img { top: 9.25rem; left: 50%; scale: 1.1; }
+  .anima .detalle { bottom: .75rem; }
+  .panel h3 { font-size: 1.625rem; }
+  .panel p { font-size: 1.0625rem; }
+}
+@media (max-width: 800px) and (max-height: 820px) { .anima .indice { display: none; } }
+@media (max-width: 360px) {
+  .motivos .opcion img { height: 9rem; right: -1rem; }
+  .motivos .opcion img[width="760"] { height: 8.5rem; right: 0; }
+  .anima .panel { --alto: 16rem; }
+  .anima .panel.activo img { top: 8.25rem; }
+  .anima .panel.activo.c-ortodoncia img { top: 8rem; }
+  .panel h3 { font-size: 1.5rem; }
+}
+@media (max-width: 800px) and (max-height: 620px) {
+  .anima .viaje .escena { --arriba: calc(4.25rem + 23svh); }
+  .anima .viaje .pieza { height: 26svh; }
+  .anima .implante .escena { padding-block: .5rem 4.25rem; gap: .5rem; }
+  .anima .implante .pieza { height: 26svh; }
+  .anima .implante h2 { font-size: 1.5rem; }
+  .anima .implante li { padding: .4rem 0 .5rem; }
 }

@@ -19,6 +19,8 @@ const objeto = (n, w = 1000, h = 1000) => `<img src="cuadros/objetos/${n}.webp" 
 const medidas = (n) => (/conducto|implante/.test(n) ? [760, 950] : []);
 // Texto enorme que entra letra por letra. Los lectores de pantalla leen la palabra entera.
 const gigante = (etiqueta, clase, texto, leido = texto) => `<${etiqueta} class="gigante ${clase}"><span class="oculto">${e(leido)}</span>${[...texto].map((l, i) => `<span class="letra" aria-hidden="true" style="--i:${i}">${e(l)}</span>`).join('')}</${etiqueta}>`;
+// Lugares donde el scroll del celular frena, uno por etapa (de 0 a 1 dentro de la sección).
+const frenos = (ps) => ps.map((p) => `<span class="freno" style="--en:${p}" aria-hidden="true"></span>`).join('');
 const SECCIONES = { coberturas: 'Obras sociales', tratamientos: 'Tratamientos', visita: 'Primera visita', equipo: 'Equipo', ubicacion: 'Cómo llegar' };
 const enlaces = (ids) => ids.map((id) => `<a href="#${id}">${SECCIONES[id]}</a>`).join('');
 const dudas = `https://wa.me/${d.whatsapp}?text=${encodeURIComponent('Hola, tengo una consulta.')}`;
@@ -69,6 +71,7 @@ ${d.esDemo ? '<meta name="robots" content="noindex">' : ''}
 
 <main>
 <section class="viaje" id="viaje">
+  ${frenos([0, 0.25, 0.48, 0.71, 0.95])}
   <div class="escena">
     <div class="luz" aria-hidden="true"></div>
     ${gigante('h1', 'inicio', d.nombre, marca)}
@@ -152,6 +155,7 @@ ${d.esDemo ? '<meta name="robots" content="noindex">' : ''}
 </section>
 
 <section class="implante" id="implante">
+  ${frenos([0.16, 0.5, 0.84])}
   <div class="escena">
     <div class="pieza"><canvas width="760" height="950" data-cuadros="cuadros/implante" data-total="60" role="img" aria-label="Implante en 3D que se arma: tornillo, pilar y corona"></canvas></div>
     <div class="implante-texto">
@@ -163,6 +167,7 @@ ${d.esDemo ? '<meta name="robots" content="noindex">' : ''}
 </section>
 
 <section class="visita" id="visita">
+  ${frenos([0.08, 0.4, 0.74])}
   <div class="fijo">
   <h2>Tu primera visita</h2>
   <ol>

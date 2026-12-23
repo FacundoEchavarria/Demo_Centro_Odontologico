@@ -32,6 +32,10 @@
   // Tratamientos: el panel se abre al pasar el mouse, al tocarlo o con el teclado. El scroll no lo cambia.
   const paneles = [...document.querySelectorAll('.panel')];
   const abrir = (panel) => {
+    // Si al abrirse queda cortado arriba, la página acompaña.
+    if (!panel.classList.contains('activo') && matchMedia('(max-width: 640px)').matches) {
+      panel.addEventListener('transitionend', () => panel.scrollIntoView({ block: 'nearest' }), { once: true });
+    }
     for (const li of paneles) {
       li.classList.toggle('activo', li === panel);
       li.querySelector('.lomo').setAttribute('aria-expanded', li === panel);
@@ -62,6 +66,7 @@
   // Primera visita: la sección queda fija mientras los tres pasos aparecen de a uno.
   const visita = document.querySelector('.visita');
   const lista = visita.querySelector('ol');
+  const fijo = visita.querySelector('.fijo');
   const pasos = [...lista.children];
 
   // Pie: queda debajo de la página y se descubre al llegar al final; el nombre sube letra por letra.
@@ -69,6 +74,7 @@
   const letras = [...pie.querySelectorAll('.pie-nombre span')];
   pie.addEventListener('focusin', () => quieta() || scrollTo({ top: document.documentElement.scrollHeight }));
 
+  let antesPie = 1;
   const avanzar = () => {
     if (quieta()) {
       lista.style.removeProperty('--avance');
@@ -76,12 +82,15 @@
       return;
     }
     const r = visita.getBoundingClientRect();
-    const p = lim(-r.top / (r.height - innerHeight) / 0.85);
+    const altoPie = Math.min(pie.offsetHeight, innerHeight);
+    const falta = document.documentElement.scrollHeight - innerHeight - scrollY;
+    const p = lim(-r.top / (r.height - fijo.offsetHeight) / 0.85);
     lista.style.setProperty('--avance', p);
     pasos.forEach((li, i) => li.classList.toggle('activo', i ? p >= i / pasos.length : r.top < innerHeight * 0.35));
 
-    const falta = document.documentElement.scrollHeight - innerHeight - scrollY;
-    const q = lim(1 - falta / Math.min(pie.offsetHeight, innerHeight));
+    const q = lim(1 - falta / altoPie);
+    if (!q && !antesPie) return;
+    antesPie = q;
     letras.forEach((l, i) => {
       const x = lim((q - 0.3 - i * 0.07) / 0.35);
       l.style.transform = `translateY(${((1 - x) ** 3 * 105).toFixed(2)}%)`;
