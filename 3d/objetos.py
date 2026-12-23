@@ -6,13 +6,15 @@ a=sys.argv[sys.argv.index('--')+1:]; D=a[0]; modo=a[1]; nombres=a[2].split(',')
 antes,desp=open(D+'/escena.py',encoding='utf8').read().split("N=90\n")
 exec(antes)
 render=desp.split("S.render.engine='CYCLES'")[1].split("if modo==")[0]
-exec("S.render.engine='CYCLES'"+render.replace("'PNG' if modo=='prueba' else 'WEBP'","'WEBP'"))
+exec("S.render.engine='CYCLES'"+render)
 S.world.node_tree.nodes['Background'].inputs[1].default_value=.7
 def m(n,col,r=.35,metal=0,sss=0,coat=0,trans=0):
     x,t,b=mat(n); b.inputs['Base Color'].default_value=(*col,1); b.inputs['Roughness'].default_value=r; b.inputs['Metallic'].default_value=metal
     b.inputs['Subsurface Weight'].default_value=sss; b.inputs['Subsurface Radius'].default_value=(.1,.05,.03); b.inputs['Coat Weight'].default_value=coat; b.inputs['Transmission Weight'].default_value=trans; return x
 PETRO=m('petro',(.012,.09,.125),.42,coat=.2); TURQ=m('turq',(.16,.66,.60),.32,coat=.3); BLANCO=m('blanco',(.86,.88,.88),.45); CORAL=m('coral',(.85,.16,.10),.35,coat=.3)
 METAL=m('metal',(.62,.66,.69),.2,metal=1); ESP=m('espejo',(.88,.93,.95),.03,metal=1); GOMA=m('goma',(.80,.30,.30),.3,sss=.4,coat=.5); OSCURO=m('oscuro',(.012,.016,.02),.25,coat=.5)
+GOMA2=m('grip',(.010,.07,.10),.62); CERDA=m('cerda',(.90,.94,.94),.4,sss=.3); CERDA2=m('cerda2',(.10,.52,.50),.4,sss=.3); PAPEL=m('papel',(.90,.90,.87),.7); GRIS=m('gris',(.50,.58,.61),.6)
+ACERO=m('acero',(.84,.86,.88),.34,metal=1); ESM_ARR=esmalte('diente',-.02,.86)   # dientes de la ortodoncia
 grupo=[]
 def reg(o,mt=None):
     if mt: o.data.materials.clear(); o.data.materials.append(mt)
@@ -44,84 +46,131 @@ def smin(a,b,k): h=np.clip(.5+.5*(b-a)/k,0,1); return b*(1-h)+a*h-k*h*(1-h)
 def smax(a,b,k): return -smin(-a,-b,k)
 def elip(X,Y,Z,c,r): k=np.sqrt(((X-c[0])/r[0])**2+((Y-c[1])/r[1])**2+((Z-c[2])/r[2])**2); return (k-1)*min(r)
 
+def vacio():
+    e=bpy.data.objects.new('v',None); S.collection.objects.link(e); e.parent=raiz; grupo.append(e); return e
+def cerdas(tiras,mt):
+    # Un solo objeto con miles de cerdas finas. tiras: (x, z, largo) de cada mechón; salen hacia -Y.
+    rng=np.random.default_rng(4); v=[];f=[]; n=6
+    for x,z,l in tiras:
+        for k in range(34):
+            a_=2.39996*k; q=.027*math.sqrt((k+.5)/34); bx,bz=q*math.cos(a_),q*math.sin(a_); r=.0036; ll=l*(1+rng.uniform(-.025,.025)); ap=1.22
+            c0=len(v)
+            for (cx,y,cz,rr) in((x+bx,0,z+bz,r),(x+bx*ap,-ll*.96,z+bz*ap,r),(x+bx*ap,-ll,z+bz*ap,r*.45)):
+                for h in range(n): t=2*math.pi*h/n; v.append((cx+rr*math.cos(t),y,cz+rr*math.sin(t)))
+            for q_ in range(2):
+                for h in range(n): j=(h+1)%n; f.append((c0+q_*n+h,c0+q_*n+j,c0+(q_+1)*n+j,c0+(q_+1)*n+h))
+            f.append(tuple(c0+2*n+h for h in range(n)))
+    me=bpy.data.meshes.new('cerdas'); me.from_pydata(v,[],f); me.validate(); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); o=bpy.data.objects.new('cerdas',me); S.collection.objects.link(o); return reg(o,mt)
 def limpieza():
-    muela((-.25,.1,-.05),.92,-28); 
-    e=bpy.data.objects.new('cep',None); S.collection.objects.link(e); e.parent=raiz; grupo.append(e); n=len(grupo)
-    tubo([(0,0,-1.5),(0,0,-.9),(0,.05,-.3),(0,0,.2),(0,0,.55)],.085,TURQ,[1.15,1.35,1,.55,.6]); caja(.2,.10,.52,(0,0,.78),TURQ,.05)
-    for i in range(3):
-        for j in range(7): cil(.026,.2,(-.055+.055*i,-.14,.58+.066*j),BLANCO if (j%3) else PETRO,(math.pi/2,0,0),.008)
+    muela((-.25,.1,-.05),.92,-28)
+    e=vacio(); n=len(grupo)
+    # mango y cabezal en una sola pieza, con cuello fino y lomo de goma
+    def mango(X,Y,Z):
+        an=np.interp(Z,[-1.7,-1.35,-.95,-.45,-.05,.28,.44,.58,1.06,1.2],[.125,.135,.125,.105,.070,.046,.075,.135,.135,.10]); al=np.interp(Z,[-1.7,-1.2,-.6,-.05,.28,.5,1.2],[.10,.115,.095,.062,.045,.050,.046])
+        cy=.05*np.sin(np.clip((Z+1.3)/1.5,0,1)*np.pi); k=(np.abs(X/an)**2.6+np.abs((Y-cy)/al)**2.6)**(1/2.6); return smax((k-1)*np.minimum(an,al)*.9,np.hypot(X,np.maximum(Z-1.0,0))-.137+0*Z-10*np.clip(1.0-Z,0,1),.02)
+    sdf(mango,TURQ,(-.2,.2,-.2,.24,-1.7,1.22),.0085)
+    sdf(lambda X,Y,Z: smax(mango(X,Y,Z)-.012,np.maximum(np.abs(X)-.062*np.clip((-.28-Z)/.25,0,1)**.5,smax(np.abs(Z+.95)-.66,Y-.03,.02)),.012),GOMA2,(-.2,.2,-.22,.24,-1.7,-.2),.0085)
+    filas=[(x,z) for z in np.linspace(.60,1.07,8) for x in(-.093,-.031,.031,.093) if math.hypot(x,max(z-1.0,0))<.125]
+    e1=[(x,z,.235+.030*math.cos((z-.6)*26)) for x,z in filas]
+    for mt,sel in((CERDA2,lambda x:abs(x)>.05),(CERDA,lambda x:abs(x)<.05)): o=cerdas([q for q in e1 if sel(q[0])],mt); o.location=(0,-.035,0)
     for o in grupo[n:]: o.parent=e
-    e.location=(.72,-.55,-.1); e.rotation_euler=(math.radians(6),math.radians(-24),math.radians(-62)); camara(16,8.4)
+    e.location=(.80,-.52,-.18); e.rotation_euler=(math.radians(6),math.radians(-22),math.radians(-62)); camara(16,8.4)
 def arreglo():
-    t=muela((0,0,-.05),1,-35); esm=[c for c in t.children if c.data is E_.data][0]
-    pieza=esm.copy(); pieza.data=esm.data.copy(); S.collection.objects.link(pieza); grupo.append(pieza); esm.data=esm.data.copy()
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=.40,location=(0,0,0),segments=64,ring_count=32); b=bpy.context.object; b.parent=t; b.location=(-.30,-.34,.72); b.hide_render=True; grupo.append(b)
-    for o,op in((esm,'DIFFERENCE'),(pieza,'INTERSECT')): x=o.modifiers.new('c','BOOLEAN'); x.object=b; x.operation=op; x.solver='EXACT'
+    t=muela((0,0,-.05),1,-35); esm,den=[c for c in t.children]
+    pieza=ob['corona'].copy(); pieza.data=pieza.data.copy(); S.collection.objects.link(pieza); pieza.parent=t; pieza.location=(0,0,0); pieza.hide_render=False; grupo.append(pieza)
+    for c in(esm,den): c.data=c.data.copy()
+    bpy.ops.mesh.primitive_ico_sphere_add(radius=1,location=(0,0,0),subdivisions=6); b=bpy.context.object; b.parent=t; b.location=(-.34,-.36,.76); b.scale=(.40,.37,.43); b.rotation_euler=(.3,.2,0); b.hide_render=True; grupo.append(b)
+    for o,op in((esm,'DIFFERENCE'),(den,'DIFFERENCE'),(pieza,'INTERSECT')): x=o.modifiers.new('c','BOOLEAN'); x.object=b; x.operation=op; x.solver='EXACT'
+    # la pieza es de cerámica turquesa y brillante para que se distinga del diente
     pieza.data.materials.clear(); pieza.data.materials.append(TURQ)
-    bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); me=bpy.data.meshes.new_from_object(pieza.evaluated_get(dg)); pieza.modifiers.clear(); pieza.data=me; pieza.location=(-.16,-.20,.34); camara(26,7.4)
-def arcada(A,B,anchos,arriba,z0):
-    # Reparte los dientes a lo largo de una elipse. arriba=1: superior; -1: inferior.
-    gs=np.radians(np.linspace(0,90,2000)); xs,ys=A*np.sin(gs),-B*np.cos(gs); L=np.concatenate([[0],np.cumsum(np.hypot(np.diff(xs),np.diff(ys)))])
-    def en(l,r=0):
-        g=float(np.interp(abs(l),L,gs))*(1 if l>=0 else -1); n=Vector((math.sin(g)/A,-math.cos(g)/B)).normalized(); return A*math.sin(g)+n.x*r,-B*math.cos(g)+n.y*r,math.atan2(n.x,-n.y)
-    dientes=[]; l=0
-    for k,(w,h) in enumerate(anchos):
-        for s in(-1,1): dientes.append((s*(l+w/2),w,h,k,s))
-        l+=w
-    for c,w,h,k,s in dientes:
-        x,y,g=en(c)
-        def d(X,Y,Z):
-            t=np.clip(Z/h,0,1.4); tw=w*.505*np.interp(t,[0,.22,.6,1,1.4],[.90,1,.95,.80,.62]); dep=np.interp(t,[0,.5,1,1.4],[.075,.15,.19,.17] if k<2 else [.12,.2,.22,.19])
-            yy=Y-.05*(1-t)*-1-.02; lat=((np.abs(X/tw)**2.9+np.abs(yy/dep)**2.3)**(1/2.6)-1)*dep
-            punta={2:.34,3:.22,4:.18}.get(k,.0)*np.abs(X)+ (.10*np.clip(X*s,0,1) if k<2 else 0)
-            return smax(smax(lat,punta-Z,.09),Z-h*1.35,.05)
-        o=sdf(d,E_.data.materials[0],(-.34,.34,-.34,.34,-.08,1.15),.012); o.location=(x,y,z0); o.rotation_euler=(0,0,g)
-        if arriba<0: o.scale=(1,1,-1)
-        zb=z0+arriba*h*.47; r=.150 if k<2 else .205
-        for dr,mt,sx,sy,sz in((0,METAL,.17,.05,.16),(.045,METAL,.10,.06,.13)): X_,Y_,G=en(c,r+dr); caja(sx*.86,sy,sz*.86,(X_,Y_,zb),mt,.013,(0,0,G))
-        for sx in(-1,1):
-            for sz in(-1,1): X_,Y_,G=en(c+sx*.041,r+.085); caja(.047,.035,.047,(X_,Y_,zb+sz*.045),METAL,.013,(0,0,G))
-        X_,Y_,G=en(c,r+.072); bpy.ops.mesh.primitive_torus_add(major_radius=.064,minor_radius=.014,location=(X_,Y_,zb),rotation=(math.pi/2,0,G),major_segments=48,minor_segments=12); reg(bpy.context.object,TURQ); bpy.ops.object.shade_smooth()
-    hb=.47*sum(h for _,h in anchos)/len(anchos)
-    tubo([(*en(q,.235 if abs(q)<sum(w for w,_ in anchos[:2]) else .28)[:2],z0+arriba*hb) for q in np.linspace(-l*.99,l*.99,41)],.014,METAL)
-    # Encía: sigue la arcada y baja en punta entre diente y diente.
-    cs=np.array(sorted((c,w,h) for c,w,h,_,_ in dientes)); bordes=np.array([c-w/2 for c,w,h in cs]+[l])
-    def enc(X,Y,Z):
-        g=np.arctan2(X/A,-Y/B); lg=np.interp(np.abs(g),gs,L)*np.sign(g); rad=np.hypot(X/A,Y/B)
-        esc=np.hypot(A*np.sin(g),B*np.cos(g)); dr=(rad-1)*esc
-        ix=np.clip(np.searchsorted(bordes,lg)-1,0,len(cs)-1); c,w,h=cs[ix,0],cs[ix,1],cs[ix,2]; u=np.clip(np.abs(lg-c)/(w/2),0,1)
-        bajo=h*(1.02-.27*u**2.6); lomo=.04*np.cos(u*np.pi/2)*np.clip((h+.22-Z)/.25,0,1)
-        esp=.215+lomo-.05*np.clip((bajo+.12-Z)/.12,0,1)
-        return smax(smax(smax(np.abs(dr)-esp,bajo-Z,.06),Z-.98,.2),np.maximum(np.abs(lg)-l-.03,Y-.25),.12)
-    o=sdf(enc,GOMA,(-1.75,1.75,-1.85,.4,.2,1.4),.018); o.location=(0,0,z0); o.scale=(1,1,arriba)
+    bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); me=bpy.data.meshes.new_from_object(pieza.evaluated_get(dg)); pieza.modifiers.clear(); pieza.data=me
+    x=pieza.modifiers.new('b','BEVEL'); x.width=.012; x.segments=3; x.limit_method='ANGLE'; x.angle_limit=math.radians(50)
+    pieza.location=(-.19,-.23,.36); camara(26,7.4)
+# Tres dientes sueltos, con raíz, unidos por brackets y arco. Perfiles del borde (t=0) al cuello (t=1).
+PT=[0,.10,.28,.62,1,1.4]
+PERFIL={'incisivo':([.90,.97,1,.93,.77,.66],[.055,.09,.15,.215,.235,.22]),'canino':([.60,.84,1,.95,.78,.66],[.09,.15,.22,.27,.265,.25]),'premolar':([.74,.93,1,.95,.80,.70],[.20,.265,.30,.305,.275,.26])}
+FRENTE=[.170,.195,.220,.232,.205,.18]   # cuánto sobresale la cara de adelante
+def diente(tipo,w,h,raiz_,s):
+    # z=0 es el cuello: la corona va hacia arriba y la raíz hacia abajo, igual que en la muela
+    e=vacio(); pa,pd=PERFIL[tipo]
+    def cuello(X,Y): return .02+.075*np.clip(np.abs(X)/(w*.4),0,1.2)**2*1.0-.045
+    def cor(X,Y,Z):
+        t=np.clip(1-Z/h,0,1.4); tw=w*.503*np.interp(t,PT,pa); dep=np.interp(t,PT,pd); yy=Y-(dep-np.interp(t,PT,FRENTE)); u=X/(w*.5); q=h-Z
+        lat=((np.abs(X/tw)**2.7+np.abs(yy/dep)**2.25)**(1/2.45)-1)*dep; f=(yy<0)*np.clip(1.05-t,0,1)
+        if tipo=='incisivo': lat=lat+f*.012*np.exp(-((np.abs(u)-.34)/.13)**2); borde=.09*np.maximum(np.abs(u)-.45,0)**1.6+.025*np.clip(u*s,0,1)+.004*np.cos(u*9.4); k=.05
+        elif tipo=='canino': lat=lat-f*.024*np.exp(-(u/.34)**2); borde=.17*np.sqrt(u*u+.02)*(1+.25*np.sign(u*s))-.024; k=.06
+        else: lat=lat-f*.022*np.exp(-(u/.38)**2); vy=(yy+.02)/.2; borde=.10*np.sqrt(u*u+.03)-.017+.11*np.exp(-(vy/.30)**2)+.05*np.clip(yy,0,1); k=.08
+        return smax(smax(lat,borde-q,k),cuello(X,Y)-Z,.03)
+    def rai(X,Y,Z):
+        t=np.clip(-Z/raiz_,-.3,1.3); n=w*.503*pa[4]-.012; cx=.07*s*np.clip(t,0,1.3)**2; dep=pd[4]-.012; cy=dep-FRENTE[4]+.012
+        rx=n*np.interp(t,[-.3,0,.3,.65,.9,1,1.3],[1,1,.90,.66,.40,.27,.2]); ry=dep*np.interp(t,[-.3,0,.3,.65,.9,1,1.3],[1,1,.95,.72,.42,.27,.2])
+        d=(np.sqrt(((X-cx)/rx)**2+((Y-cy*(1-.3*np.clip(t,0,1)))/ry)**2)-1)*np.minimum(rx,ry); return smax(smax(d,(t-.985)*raiz_,.07),Z-.10,.04)
+    for fn,mt,z0,z1 in((cor,ESM_ARR,-.12,h+.1),(rai,D_.data.materials[0],-raiz_-.1,.16)):
+        o=sdf(fn,mt,(-.42,.42,-.38,.48,z0,z1),.0085); o.parent=e
+    return e
+def soporte(x,y,z,g):
+    # Bracket: base pegada al diente, cuerpo, cuatro aletas con la ranura del arco y la goma turquesa alrededor.
+    e=vacio(); n=len(grupo)
+    caja(.185,.03,.175,(0,-.196,0),ACERO,.014); caja(.118,.06,.125,(0,-.225,0),ACERO,.012)
+    for sx in(-1,1):
+        for sz in(-1,1): caja(.052,.030,.058,(sx*.040,-.268,sz*.052),ACERO,.013)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.077,minor_radius=.0155,location=(0,-.246,0),rotation=(math.pi/2,0,0),major_segments=64,minor_segments=16); o=bpy.context.object; bpy.ops.object.shade_smooth(); reg(o,TURQ)
+    for o in grupo[n:]: o.parent=e
+    e.location=(x,y,z); e.rotation_euler=(0,0,g); e.scale=(1.42,)*3; return e
 def ortodoncia():
-    arcada(1.36,1.42,[(.43,.62),(.335,.56),(.37,.62),(.33,.52),(.33,.50)],1,.0)
-    arcada(1.29,1.30,[(.27,.52),(.29,.52),(.335,.58),(.33,.50),(.33,.48)],-1,.045)
-    raiz.rotation_euler=(math.radians(3),0,math.radians(-17)); camara(4,8.5,0)
+    zb=.40; puntos=[]
+    # tipo, ancho, alto, largo de raíz, x, y, z, giro, inclinación
+    for tipo,w,h,l,x,y,z,g,i in(('incisivo',.56,.84,1.12,-.60,.05,.02,-13,3),('canino',.58,.92,1.32,.0,-.05,.0,0,0),('premolar',.56,.76,1.10,.59,.06,-.01,14,-3)):
+        e=diente(tipo,w,h,l,1 if x>=0 else -1); e.location=(x,y,z); e.rotation_euler=(0,math.radians(i),math.radians(g))
+        b=soporte(0,-.035,zb-z,0); b.parent=e; a_=math.radians(g); puntos.append((x+math.sin(a_)*.395,y-math.cos(a_)*.395,zb))
+    p0,p1,p2=puntos; ex=lambda p,q,k:tuple(p[i]+(p[i]-q[i])*k for i in range(3))
+    izq=ex(p0,p1,.62); der=ex(p2,p1,.62); izq=(izq[0],izq[1]+.12,zb); der=(der[0],der[1]+.12,zb)
+    xs=[p[0] for p in(izq,p0,p1,p2,der)]; c=np.polyfit(xs,[p[1] for p in(izq,p0,p1,p2,der)],4)
+    tubo([(x,float(np.polyval(c,x)),zb) for x in np.linspace(xs[0],xs[-1],41)],.019,METAL)
+    raiz.rotation_euler=(0,0,math.radians(-22)); raiz.location=(0,0,.20); camara(12,7.2)
 def chicos():
-    muela((-.42,.35,.12),1,-28); muela((.72,-.45,-.62),.5,18); camara(16,8.8)
+    # la muela definitiva y, adelante, un diente de leche: más bajo, panzón y de raíces abiertas
+    muela((-.42,.35,.12),1,-28)
+    e=vacio(); e.location=(.70,-.45,-.46); e.scale=(.70,)*3; e.rotation_euler=(0,math.radians(5),math.radians(14))
+    for n_ in('leche_corona','leche_raiz'): c=ob[n_].copy(); S.collection.objects.link(c); c.parent=e; c.hide_render=False; grupo.append(c)
+    camara(16,8.8)
 def burb(cx,cz,w,h,y,mt,lado,puntos):
-    f=lambda X,Y,Z:(lambda qx,qy,qz: np.sqrt(np.maximum(qx,0)**2+np.maximum(qy,0)**2+np.maximum(qz,0)**2)+np.minimum(np.maximum(np.maximum(qx,qy),qz),0)-.13)(np.abs(X-cx)-w/2+.13,np.abs(Y-y)-.17+.13,np.abs(Z-cz)-h/2+.13)
-    def g(X,Y,Z):
-        t=np.clip((cz-h/2+.1-Z)/.42,0,1); cola=np.sqrt((X-(cx+lado*(w/2-.33)+lado*t*.16))**2+(Y-y)**2)-.15*(1-t); cola=np.maximum(cola,np.maximum(Z-(cz-h/2+.15),(cz-h/2-.30)-Z)); return smin(f(X,Y,Z),cola,.06)
-    sdf(g,mt,(-1.5,1.5,-.8,.6,-1.3,1.3))
-    for i in range(3): esf(.085,(cx-.26+.26*i,y-.17,cz),puntos,(1,.5,1))
+    R=.27; B=.085; E=.17   # radio de las esquinas, canto redondeado y medio espesor
+    def f(X,Y,Z):
+        qx=np.abs(X-cx)-w/2+R; qz=np.abs(Z-cz)-h/2+R; p2=np.hypot(np.maximum(qx,0),np.maximum(qz,0))+np.minimum(np.maximum(qx,qz),0)-R
+        t=np.clip((cz-h/2+.16-Z)/.44,0,1); xc=cx+lado*(w/2-.40)+lado*.20*t**1.4; cola=np.maximum(np.abs(X-xc)-.17*(1-t)**.8-.004,np.maximum(Z-(cz-h/2+.16),(cz-h/2-.27)-Z)); p2=smin(p2,cola,.10)
+        a_=p2+B; c_=np.abs(Y-y)-E+B; return np.hypot(np.maximum(a_,0),np.maximum(c_,0))+np.minimum(np.maximum(a_,c_),0)-B
+    sdf(f,mt,(-1.5,1.5,-.8,.6,-1.3,1.3),.0125)
+    for i in range(3): esf(.088,(cx-.27+.27*i,y-E+.005,cz),puntos,(1,.55,1))
 def charla():
     burb(-.28,.42,1.5,.86,.12,BLANCO,-1,PETRO); burb(.38,-.42,1.35,.78,-.38,TURQ,1,BLANCO); raiz.rotation_euler=(0,0,math.radians(-20)); camara(10,8.2)
 def espejo():
-    e=bpy.data.objects.new('e',None); S.collection.objects.link(e); e.parent=raiz; n=len(grupo)
-    cil(.42,.07,(0,0,.78),METAL,(math.pi/2,0,0),.03); cil(.375,.02,(0,-.036,.78),ESP,(math.pi/2,0,0),.004); tubo([(0,0,.38),(0,.03,.2),(0,0,.0),(0,0,-.3)],.035,METAL); tubo([(0,0,-.25),(0,0,-.8),(0,0,-1.5)],.075,METAL)
-    for i in range(9): cil(.084,.03,(0,0,-.55-.06*i),PETRO,(0,0,0),.01)
+    # El espejo está detrás de la muela y girado para reflejarla de verdad hacia la cámara.
+    camara(12,8.6); T_=Vector((-.48,-.10,.42)); C=Vector((.50,.72,.78)); nor=((co.location-C).normalized()+(T_-C).normalized()).normalized()
+    e=vacio(); n=len(grupo); r=.56
+    cil(r,.085,(0,0,0),METAL,(math.pi/2,0,0),.035); cil(r-.045,.02,(0,-.038,0),ESP,(math.pi/2,0,0),.004)
+    tubo([(0,.02,-r+.03),(0,.03,-r-.10),(0,.0,-r-.24),(0,0,-r-.52)],.034,METAL,[1.25,1,.95,1]); cil(.052,.09,(0,0,-r-.50),METAL,(0,0,0),.02); tubo([(0,0,-r-.52),(0,0,-r-.60),(0,0,-r-1.1),(0,0,-r-1.62)],.082,METAL,[.75,1,1,.92])
+    for i in range(12): cil(.092,.022,(0,0,-r-.68-.042*i),GOMA2,(0,0,0),.009)
     for o in grupo[n:]: o.parent=e
-    e.rotation_euler=(math.radians(-6),math.radians(24),math.radians(22)); e.location=(.42,-.55,.05)
-    muela((-.45,.45,-.08),.88,-28); camara(12,8.6)
+    base=nor.to_track_quat('-Y','Z'); e.rotation_mode='QUATERNION'
+    from mathutils import Quaternion
+    e.rotation_quaternion=base@Quaternion((0,1,0),math.radians(-17)); e.location=C
+    muela((-.52,-.12,-.10),.86,-28)
 def plan():
-    caja(1.45,.09,1.95,(0,0,0),PETRO,.08); caja(1.24,.03,1.66,(0,-.06,-.06),BLANCO,.03); caja(.56,.12,.2,(0,-.07,.93),METAL,.05); 
-    for i,(z,l) in enumerate(((.44,.62),(.06,.5),(-.32,.58))):
-        cil(.115,.04,(-.40,-.085,z),TURQ if i<2 else CORAL,(math.pi/2,0,0),.012); caja(l,.022,.075,(-.18+l/2,-.08,z+.05),PETRO,.01); caja(l*.66,.022,.05,(-.18+l*.33,-.08,z-.07),METAL,.008)
-        tubo([(-.455,-.115,z),(-.415,-.115,z-.042),(-.34,-.115,z+.048)],.015,BLANCO)
+    caja(1.45,.09,1.95,(0,0,0),PETRO,.09); h2=caja(1.24,.012,1.68,(.012,-.052,-.075),GRIS,.006,(0,math.radians(1.2),0)); caja(1.24,.016,1.68,(0,-.068,-.06),PAPEL,.007)
+    caja(.62,.07,.15,(0,-.085,.90),METAL,.03); caja(.34,.09,.16,(0,-.06,.99),METAL,.04); cil(.045,.12,(0,-.06,1.02),PETRO,(math.pi/2,0,0),.006)
+    caja(.50,.016,.085,(-.27,-.082,.62),PETRO,.007)
+    for i,(z,l) in enumerate(((.33,.66),(-.04,.54),(-.41,.62))):
+        cil(.118,.04,(-.40,-.088,z),TURQ if i<2 else CORAL,(math.pi/2,0,0),.014); caja(l,.016,.065,(-.18+l/2,-.082,z+.045),PETRO,.007); caja(l*.66,.016,.045,(-.18+l*.33,-.082,z-.065),GRIS,.006)
+        c=tubo([(-.452,-.118,z+.004),(-.415,-.118,z-.040),(-.345,-.118,z+.046)],.0165,BLANCO); c.data.splines[0].order_u=2
+    # lapicera apoyada sobre la hoja
+    e=vacio(); n=len(grupo); tubo([(0,0,-.50),(0,0,.42)],.048,TURQ); cil(.050,.05,(0,0,-.30),METAL,(0,0,0),.008); cil(.050,.06,(0,0,.42),METAL,(0,0,0),.012)
+    bpy.ops.mesh.primitive_cone_add(radius1=.012,radius2=.048,depth=.15,location=(0,0,-.575),vertices=64); bpy.ops.object.shade_smooth(); reg(bpy.context.object,METAL); caja(.022,.022,.36,(0,-.060,.26),METAL,.008)
+    for o in grupo[n:]: o.parent=e
+    e.location=(.50,-.135,-.42); e.rotation_euler=(0,math.radians(24),0)
     raiz.rotation_euler=(math.radians(-8),math.radians(5),math.radians(-24)); camara(8,8.2)
 def busto(piel,pelo,ropa,estilo):
+    luces_busto(); S.view_settings.exposure=.35   # los retratos conservan su luz original
     PI=m('piel',piel,.5,sss=.25); PE=m('pelo',pelo,.55); RO=m('ropa',ropa,.75); MA=m('barbijo',(.80,.88,.90),.8); GO=m('gorro',(.13,.50,.47),.75)
     cab=lambda X,Y,Z: smin(elip(X,Y,Z,(0,0,.45),(.40,.43,.45)),elip(X,Y,Z,(0,-.06,.18),(.30,.33,.33)),.18)
     tor=lambda X,Y,Z: smin(elip(X,Y,Z,(0,.06,-1.53),(1.0,.46,1.1)),np.sqrt(X**2+(Y-.05)**2)-.19+.0*Z+10*np.maximum(Z-.2,0)+0*Z,.24)
@@ -146,9 +195,11 @@ def busto(piel,pelo,ropa,estilo):
 def ana(): busto((.78,.50,.36),(.055,.022,.012),(.012,.10,.14),'melena')
 def luis(): busto((.62,.36,.24),(.02,.014,.012),(.13,.50,.47),'corto')
 def paz(): busto((.82,.56,.43),(.20,.08,.03),(.012,.10,.14),'gorro')
+vidrio.default_value=0   # raíces opacas
 for o in(E_,D_,P_): o.hide_render=True
 r=520 if modo=='prueba' else 1000; S.cycles.samples=40 if modo=='prueba' else 128
-S.render.resolution_x=S.render.resolution_y=r; S.render.image_settings.quality=84
+S.render.resolution_x=S.render.resolution_y=r
+assert not({'ana','luis','paz'}&set(nombres[:-1])) or set(nombres)<={'ana','luis','paz'}, 'Los retratos usan otra luz: hacerlos en una corrida aparte'
 for n in nombres:
     raiz.rotation_euler=(0,0,0); raiz.location=(0,0,0); globals()[n](); S.render.filepath=f'{D}/o/{n}'; bpy.ops.render.render(write_still=True); print('CUADRO',n,flush=True)
     for o in grupo: o.hide_render=True

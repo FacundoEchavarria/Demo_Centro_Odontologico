@@ -229,8 +229,7 @@ html:not(.anima) .paneles { display: grid; grid-template-columns: repeat(auto-fi
 html:not(.anima) .panel { display: flex; align-items: flex-end; min-height: 33rem; padding: 1.75rem; }
 html:not(.anima) .panel img { top: 0; left: 50%; height: 19rem; translate: -50% 0; }
 
-.anima .carrusel { height: 290vh; }
-.anima .escenario { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 34rem; }
+.anima .escenario { height: 100vh; height: 100svh; min-height: 34rem; }
 .anima .paneles { display: flex; flex: 1; gap: .75rem; min-height: 0; }
 .anima .panel { --alto: min(66vh, 46rem); flex: 0 1 clamp(4.75rem, 7.5vw, 8.5rem); transition: flex-grow .9s var(--salida); }
 .anima .panel.activo { flex-grow: 1; }
@@ -263,9 +262,9 @@ html:not(.anima) .panel img { top: 0; left: 50%; height: 19rem; translate: -50% 
 @property --a { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
 @property --b { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
 .anima .implante .pieza { transition: --a .7s var(--salida), --b .7s var(--salida); mask-image: linear-gradient(rgb(0 0 0 / .28) calc(var(--a) - 4%), #000 var(--a), #000 var(--b), rgb(0 0 0 / .28) calc(var(--b) + 4%)); }
-.implante[data-foco="0"] .pieza { --a: 54%; --b: 100%; }
-.implante[data-foco="1"] .pieza { --a: 45%; --b: 53%; }
-.implante[data-foco="2"] .pieza { --a: 0%; --b: 45%; }
+.implante[data-foco="0"] .pieza { --a: 48.5%; --b: 100%; }
+.implante[data-foco="1"] .pieza { --a: 42.5%; --b: 48%; }
+.implante[data-foco="2"] .pieza { --a: 0%; --b: 42.5%; }
 .implante h3 { transform-origin: 0 100%; transition: scale .7s var(--salida), color .4s; }
 .resalta .foco h3 { scale: 1.45; color: var(--accion); }
 .completo .foco h3 { scale: 1; }

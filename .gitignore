@@ -2,3 +2,6 @@
 datos-recopilados.md
 PRODUCT.md
 .impeccable/
+node_modules/
+publico/
+.cloudflare/

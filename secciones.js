@@ -29,27 +29,32 @@
     }
   }
 
-  // Tratamientos: el scroll abre un panel por vez. Tocar uno lleva hasta él.
-  const carrusel = document.querySelector('.carrusel');
-  const paneles = [...carrusel.querySelectorAll('.panel')];
-  if (mueve) {
-    const recorrido = () => carrusel.offsetHeight - innerHeight;
-    const abrir = () => {
-      const p = Math.min(0.999, Math.max(0, -carrusel.getBoundingClientRect().top / recorrido()));
-      const n = Math.floor(p * paneles.length);
-      if (paneles[n].classList.contains('activo')) return;
-      paneles.forEach((li, i) => {
-        li.classList.toggle('activo', i === n);
-        li.querySelector('.lomo').setAttribute('aria-expanded', i === n);
-      });
-    };
-    paneles.forEach((li, i) => li.querySelector('.lomo').addEventListener('click', () => {
-      scrollTo({ top: carrusel.getBoundingClientRect().top + scrollY + (recorrido() * (i + 0.5)) / paneles.length });
-    }));
-    addEventListener('scroll', abrir, { passive: true });
-    addEventListener('resize', abrir);
-    abrir();
+  // Tratamientos: el panel se abre al pasar el mouse, al tocarlo o con el teclado. El scroll no lo cambia.
+  const paneles = [...document.querySelectorAll('.panel')];
+  const abrir = (panel) => {
+    for (const li of paneles) {
+      li.classList.toggle('activo', li === panel);
+      li.querySelector('.lomo').setAttribute('aria-expanded', li === panel);
+    }
+  };
+  let espera;
+  let ultimo = '';
+  for (const li of paneles) {
+    li.querySelector('.lomo').addEventListener('click', () => {
+      clearTimeout(espera);
+      abrir(li);
+    });
+    li.addEventListener('pointermove', (ev) => {
+      // Al bajar la página el navegador avisa aunque el mouse esté quieto: solo cuenta si se movió.
+      const lugar = `${ev.screenX},${ev.screenY}`;
+      if (ev.pointerType !== 'mouse' || lugar === ultimo) return;
+      ultimo = lugar;
+      clearTimeout(espera);
+      if (!li.classList.contains('activo')) espera = setTimeout(abrir, 70, li);
+    });
+    li.addEventListener('pointerleave', () => clearTimeout(espera));
   }
+  addEventListener('pointermove', (ev) => { ultimo = `${ev.screenX},${ev.screenY}`; }, { passive: true });
 
   if (!mueve) return;
   const lim = (x) => Math.min(1, Math.max(0, x));

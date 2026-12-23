@@ -1,0 +1,9 @@
+{
+  "name": "marfil-odontologia",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preparar": "node preparar.mjs",
+    "publicar": "node preparar.mjs && npx --yes cf@1.4.0 deploy ./publico"
+  }
+}
