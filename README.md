@@ -1,4 +1,4 @@
-# Nácar Centro Odontológico (demo)
+# Marfil Centro Odontológico (demo)
 
 Landing de demostración para un consultorio odontológico. El consultorio, el equipo y los datos son ficticios.
 

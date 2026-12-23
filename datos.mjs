@@ -5,7 +5,7 @@ export default {
   // true: muestra el aviso de demostración, las notas y evita que Google la indexe.
   esDemo: true,
 
-  nombre: 'Nácar',
+  nombre: 'Marfil',
   rubro: 'Centro Odontológico',
   zona: 'Yerba Buena, Tucumán',
   // La avenida es real; la altura es de ejemplo.

@@ -126,6 +126,7 @@
 
     const m = macro.getBoundingClientRect();
     macro.style.setProperty('--ver', lim((innerHeight * 0.95 - m.top) / (innerHeight * 0.8)));
+    implante.style.setProperty('--ver', lim((innerHeight - implante.getBoundingClientRect().top) / (innerHeight * 0.85)));
 
     if (pv !== mv || pi !== mi) requestAnimationFrame(cuadro);
     else activo = false;

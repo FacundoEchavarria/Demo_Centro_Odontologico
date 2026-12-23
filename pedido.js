@@ -23,7 +23,11 @@ const texto = (vacio) =>
   ].join('\n');
 
 const grupo = (paso) => form.querySelector(`[data-paso="${paso}"]`);
-const marcarError = (paso, si) => { grupo(paso).querySelector('.error').hidden = !si; };
+const faltaObra = () => valor('cobertura') === 'obra' && !valor('obra');
+const marcarError = (paso, si) => {
+  grupo(paso).querySelector('.error').hidden = !(si && !(paso === 'cobertura' && faltaObra()));
+  if (paso === 'cobertura') campoObra.querySelector('.error').hidden = !(si && faltaObra());
+};
 
 function actualizar() {
   const motivo = form.querySelector('[name=motivo]:checked')?.dataset.id;
@@ -41,8 +45,8 @@ form.addEventListener('submit', (ev) => {
   const faltan = Object.keys(pasos).filter((p) => !pasos[p]());
   Object.keys(pasos).forEach((p) => marcarError(p, faltan.includes(p)));
   if (faltan.length) {
-    const faltaObra = faltan[0] === 'cobertura' && valor('cobertura') === 'obra';
-    grupo(faltan[0]).querySelector(faltaObra ? 'select' : 'input').focus();
+    const donde = faltan[0] === 'cobertura' && faltaObra() ? campoObra : grupo(faltan[0]);
+    donde.querySelector('input').focus();
     return;
   }
   const url = `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(texto(''))}`;

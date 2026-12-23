@@ -50,19 +50,30 @@
     abrir();
   }
 
-  // Primera visita: la línea avanza con el scroll y enciende cada paso.
-  const lista = document.querySelector('.visita ol');
   if (!anima) return;
+  const lim = (x) => Math.min(1, Math.max(0, x));
+
+  // Primera visita: la sección queda fija mientras los tres pasos aparecen de a uno.
+  const visita = document.querySelector('.visita');
+  const lista = visita.querySelector('ol');
   const pasos = [...lista.children];
+
+  // Pie: queda debajo de la página y se descubre al llegar al final; el nombre sube letra por letra.
+  const pie = document.querySelector('.pie');
+  const letras = [...pie.querySelectorAll('.pie-nombre span')];
+  pie.addEventListener('focusin', () => scrollTo({ top: document.documentElement.scrollHeight }));
+
   const avanzar = () => {
-    const r = lista.getBoundingClientRect();
-    const vertical = pasos[1].offsetLeft === pasos[0].offsetLeft;
-    const largo = vertical ? r.height : innerHeight * 0.5;
-    const p = Math.min(1, Math.max(0, (innerHeight * (vertical ? 0.62 : 0.8) - r.top) / largo));
+    const r = visita.getBoundingClientRect();
+    const p = lim(-r.top / (r.height - innerHeight) / 0.85);
     lista.style.setProperty('--avance', p);
-    pasos.forEach((li, i) => {
-      const donde = vertical ? li.offsetTop / lista.offsetHeight : li.offsetLeft / lista.offsetWidth;
-      li.classList.toggle('activo', p > donde + 0.01);
+    pasos.forEach((li, i) => li.classList.toggle('activo', i ? p >= i / pasos.length : r.top < innerHeight * 0.35));
+
+    const falta = document.documentElement.scrollHeight - innerHeight - scrollY;
+    const q = lim(1 - falta / Math.min(pie.offsetHeight, innerHeight));
+    letras.forEach((l, i) => {
+      const x = lim((q - 0.3 - i * 0.07) / 0.35);
+      l.style.transform = `translateY(${((1 - x) ** 3 * 105).toFixed(2)}%)`;
     });
   };
   addEventListener('scroll', avanzar, { passive: true });
