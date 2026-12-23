@@ -71,7 +71,7 @@ cam=bpy.data.cameras.new('c'); cam.lens=85; co=bpy.data.objects.new('c',cam); S.
 def camara(elev,dist,zc=0):
     e=math.radians(elev); co.location=(0,-dist*math.cos(e),zc+dist*math.sin(e)); co.rotation_euler=(Vector((0,0,zc))-co.location).to_track_quat('-Z','Y').to_euler()
 sm=lambda x:max(0,min(1,x))**2*(3-2*max(0,min(1,x)))
-N=90
+N=179
 def pose(f):
     u=f/(N-1)
     # 0-.18 entera girando | .18-.45 sube el esmalte | .45-.75 dentina se vuelve vidrio | .75-1 se vuelve a armar
@@ -89,6 +89,6 @@ S.render.image_settings.file_format='PNG'; S.render.image_settings.color_mode='R
 if modo=='prueba':
     S.render.resolution_x,S.render.resolution_y=480,600; S.cycles.samples=48; fs=[int(x) for x in a[2].split(',')]; pre='p'
 else:
-    S.render.resolution_x,S.render.resolution_y=760,950; S.cycles.samples=160; i,j=int(a[2]),int(a[3]); fs=range(i,j); pre='f/'
+    S.render.resolution_x,S.render.resolution_y=760,950; S.cycles.samples=160; i,j=int(a[2]),int(a[3]); fs=range(i,j,int(a[4]) if len(a)>4 else 1); pre='f/'
 for f in fs:
     t0=time.time(); pose(f); S.render.filepath=f'{D}/{pre}{f:03d}'; bpy.ops.render.render(write_still=True); print('CUADRO',f,round(time.time()-t0,1),flush=True)

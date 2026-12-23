@@ -76,7 +76,7 @@ ${d.esDemo ? '<meta name="robots" content="noindex">' : ''}
     <div class="luz" aria-hidden="true"></div>
     ${gigante('h1', 'inicio', d.nombre, marca)}
     <div class="pieza">
-      <canvas width="760" height="950" data-cuadros="cuadros/muela" data-total="90" role="img" aria-label="Muela en 3D que se abre y muestra el esmalte, la dentina y la pulpa"></canvas>
+      <canvas width="760" height="950" data-cuadros="cuadros/muela" data-total="179" role="img" aria-label="Muela en 3D que se abre y muestra el esmalte, la dentina y la pulpa"></canvas>
       ${d.capas.map((_, i) => `<i class="punto p${i + 1}" aria-hidden="true"></i>`).join('')}
     </div>
     <div class="paso inicio">
@@ -157,7 +157,7 @@ ${d.esDemo ? '<meta name="robots" content="noindex">' : ''}
 <section class="implante" id="implante">
   ${frenos([0.16, 0.5, 0.84])}
   <div class="escena">
-    <div class="pieza"><canvas width="760" height="950" data-cuadros="cuadros/implante" data-total="60" role="img" aria-label="Implante en 3D que se arma: tornillo, pilar y corona"></canvas></div>
+    <div class="pieza"><canvas width="760" height="950" data-cuadros="cuadros/implante" data-total="119" role="img" aria-label="Implante en 3D que se arma: tornillo, pilar y corona"></canvas></div>
     <div class="implante-texto">
       <h2>${e(d.implante.titulo)}</h2>
       <ul>${d.implante.partes.map(([t, x]) => `<li><h3>${e(t)}</h3><p>${e(x)}</p></li>`).join('')}</ul>

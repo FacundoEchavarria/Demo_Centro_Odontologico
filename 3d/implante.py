@@ -3,7 +3,7 @@ from mathutils import Vector
 a=sys.argv[sys.argv.index('--')+1:]; D=a[0]; modo=a[1]
 src=open(D+'/escena.py',encoding='utf8').read()
 # reutiliza materiales, luces y render de la muela
-antes,despues=src.split("N=90\n"); _,render=despues.split("S.render.engine='CYCLES'"); 
+antes,despues=src.split("N=179\n"); _,render=despues.split("S.render.engine='CYCLES'"); 
 exec(antes)
 for o in(D_,P_): o.hide_render=True
 E_.hide_render=True; E_=ob['corona']; E_.hide_render=False; E_.parent=raiz
@@ -69,7 +69,7 @@ T.data.materials.append(metal('titanio',(.44,.455,.48),.28,.40,60,.35)); T.data.
 T.data.polygons.foreach_set('material_index',[0 if sum(T.data.vertices[k].co.z for k in p.vertices)/len(p.vertices)<ZC else 1 for p in T.data.polygons])
 A.data.materials.append(metal('dorado',(.86,.62,.30),.13,.24,14,.06,(1,1,14)))
 S.world.node_tree.nodes['Background'].inputs[1].default_value=.9
-N=60
+N=119
 def pose(f):
     u=f/(N-1); j=sm(u/.55); k=sm((u-.38)/.5)
     raiz.rotation_euler=(0,0,math.radians(-30+150*u)); raiz.location=(0,0,.10)

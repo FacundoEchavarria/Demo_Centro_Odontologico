@@ -97,8 +97,8 @@ h2.gigante { font-size: min(17vw, 33vh); }
 /* Los nombres enormes quedan detrás de la muela; los textos, delante. */
 .anima .gigante { position: absolute; left: var(--margen); top: 11%; visibility: hidden; transition: visibility 0s .5s; }
 .anima .gigante.activo { visibility: visible; transition: visibility 0s; }
-.anima .letra { opacity: 0; transform: translateY(-.22em); filter: blur(12px); transition: opacity .3s, transform .45s, filter .45s; transition-delay: calc(var(--i) * 18ms); }
-.anima .activo .letra { opacity: 1; transform: none; filter: none; transition: opacity .5s, transform 1.1s var(--salida), filter .7s; transition-delay: calc(var(--i) * 60ms); }
+.anima .letra { opacity: 0; transform: translateY(-.22em); transition: opacity .3s, transform .45s; transition-delay: calc(var(--i) * 18ms); }
+.anima .activo .letra { opacity: 1; transform: none; transition: opacity .5s, transform 1.1s var(--salida); transition-delay: calc(var(--i) * 60ms); }
 .anima .viaje:not(.lista) .letra { opacity: 0; transform: translateY(.3em); }
 .anima .paso { position: absolute; z-index: 2; left: var(--margen); bottom: 15%; width: min(36rem, 46vw); margin: 0; visibility: hidden; opacity: 0; transform: translateY(1.75rem); transition: opacity .3s, transform .7s var(--salida), visibility 0s .3s; }
 .anima .paso.activo { visibility: visible; opacity: 1; transform: none; transition: opacity .55s .12s, transform .9s .12s var(--salida), visibility 0s; }
@@ -541,7 +541,7 @@ html:not(.anima) .viaje :is(h2.gigante, .cierre) { margin-top: 4.5rem; }
   html.anima { scroll-snap-type: y proximity; }
   .anima .freno { position: absolute; top: calc((100% - 100svh) * var(--en)); left: 0; display: block; width: 1px; height: 1px; scroll-snap-align: start; scroll-snap-stop: always; pointer-events: none; }
   .anima .implante, .anima .macro { clip-path: none; }
-  .anima .letra, .anima .activo .letra, .anima .visita li:not(.activo) img { filter: none; }
+  .anima .visita li:not(.activo) img { filter: none; }
   .anima .viaje .pieza, .luz::after, .anima .macro img { will-change: transform, opacity; }
 }
 

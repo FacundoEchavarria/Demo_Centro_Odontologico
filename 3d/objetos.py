@@ -3,7 +3,7 @@
 import bpy, sys, math, numpy as np
 from mathutils import Vector
 a=sys.argv[sys.argv.index('--')+1:]; D=a[0]; modo=a[1]; nombres=a[2].split(',')
-antes,desp=open(D+'/escena.py',encoding='utf8').read().split("N=90\n")
+antes,desp=open(D+'/escena.py',encoding='utf8').read().split("N=179\n")
 exec(antes)
 render=desp.split("S.render.engine='CYCLES'")[1].split("if modo==")[0]
 exec("S.render.engine='CYCLES'"+render)
