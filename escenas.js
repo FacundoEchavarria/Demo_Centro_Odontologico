@@ -62,14 +62,24 @@
   }, { rootMargin: '200% 0px' }).observe(implante);
   if (!anima) return;
 
+  const de = (c) => [...viaje.querySelectorAll(c)];
+  // Cada capa ocupa su tramo del recorrido, sin huecos entre una y otra.
   const pasos = [
-    [viaje.querySelector('.inicio'), null, -1, 0.1],
-    [viaje.querySelector('.c1'), viaje.querySelector('.p1'), 0.21, 0.37],
-    [viaje.querySelector('.c2'), viaje.querySelector('.p2'), 0.41, 0.55],
-    [viaje.querySelector('.c3'), viaje.querySelector('.p3'), 0.61, 0.77],
-    [viaje.querySelector('.cierre'), null, 0.88, 2],
+    [de('.inicio'), -1, 0.1],
+    [de('.c1, .p1'), 0.13, 0.37],
+    [de('.c2, .p2'), 0.38, 0.58],
+    [de('.c3, .p3'), 0.59, 0.82],
+    [de('.cierre'), 0.86, 2],
   ];
+  const indice = viaje.querySelector('.indice');
   const partes = [...implante.querySelectorAll('li')];
+  // Cada palabra por separado, para encenderlas con el scroll cuando el implante ya está armado.
+  const bloques = [...partes, implante.querySelector('.aclara')].map((b) => {
+    const p = b.querySelector('p') ?? b;
+    const palabras = p.textContent.split(' ').map((t) => Object.assign(document.createElement('span'), { className: 'palabra', textContent: t }));
+    p.replaceChildren(...palabras.flatMap((s, i) => (i ? [' ', s] : [s])));
+    return palabras;
+  });
   const macro = document.querySelector('.macro');
 
   const avance = (el) => {
@@ -92,20 +102,30 @@
     if (Math.abs(mv - pv) < 0.0004) pv = mv;
     if (Math.abs(mi - pi) < 0.0004) pi = mi;
 
-    const u = interpolar(pv, [0, 0.21, 0.37, 0.41, 0.55, 0.62, 0.77, 0.9, 1], [0, 0.3, 0.38, 0.4, 0.46, 0.62, 0.71, 0.97, 1]);
+    const u = interpolar(pv, [0, 0.15, 0.37, 0.4, 0.57, 0.63, 0.82, 0.92, 1], [0, 0.28, 0.38, 0.4, 0.46, 0.62, 0.71, 0.97, 1]);
     muela.dibujar(Math.round(u * (muela.total - 1)));
-    for (const [texto, punto, a, b] of pasos) {
-      const on = pv >= a && pv <= b;
-      texto.classList.toggle('activo', on);
-      punto?.classList.toggle('activo', on);
-    }
-    viaje.style.setProperty('--pulpa-luz', lim((pv - 0.55) / 0.08) - lim((pv - 0.77) / 0.1));
+    for (const [els, a, b] of pasos) for (const el of els) el.classList.toggle('activo', pv >= a && pv <= b);
+    indice.classList.toggle('activo', pv > 0.11 && pv < 0.85);
+    [...indice.children].forEach((li, i) => {
+      const [, a, b] = pasos[i + 1];
+      li.style.setProperty('--p', lim((pv - a) / (b - a)));
+      li.classList.toggle('activo', pv >= a && pv <= b);
+    });
+    viaje.style.setProperty('--pulpa-luz', lim((pv - 0.55) / 0.08) - lim((pv - 0.82) / 0.05));
 
-    tornillo.dibujar(Math.round(lim(pi / 0.9) * (tornillo.total - 1)));
-    partes.forEach((li, i) => li.classList.toggle('activo', pi >= [0, 0.3, 0.6][i]));
+    tornillo.dibujar(Math.round(lim(pi / 0.5) * (tornillo.total - 1)));
+    partes.forEach((li, i) => li.classList.toggle('activo', pi >= [0, 0.17, 0.34][i]));
+    const q = lim((pi - 0.54) / 0.4) * bloques.length;
+    const foco = Math.min(partes.length - 1, Math.floor(q));
+    const fin = q > partes.length;
+    implante.classList.toggle('resalta', q > 0);
+    implante.classList.toggle('completo', fin);
+    implante.dataset.foco = q > 0 && !fin ? foco : '';
+    partes.forEach((li, i) => li.classList.toggle('foco', q > 0 && i === foco));
+    bloques.forEach((ps, i) => ps.forEach((s, n) => s.classList.toggle('on', (q - i) * 1.25 > (n + 0.5) / ps.length)));
 
     const m = macro.getBoundingClientRect();
-    macro.style.setProperty('--ver', lim((innerHeight - m.top) / (innerHeight * 0.85)));
+    macro.style.setProperty('--ver', lim((innerHeight * 0.95 - m.top) / (innerHeight * 0.8)));
 
     if (pv !== mv || pi !== mi) requestAnimationFrame(cuadro);
     else activo = false;

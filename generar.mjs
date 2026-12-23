@@ -1,5 +1,5 @@
 // Arma index.html a partir de datos.mjs. Uso: node generar.mjs
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import d from './datos.mjs';
 
 if (d.whatsapp && !/^\d{10,15}$/.test(d.whatsapp)) throw new Error('El WhatsApp lleva solo números, con código de país.');
@@ -11,6 +11,21 @@ const radio = (name, value, texto) => `<label class="opcion"><input type="radio"
 const MUELA = 'M16 4C9 1 3 5 3 12c0 6 3 8 4 14 .7 4 1 8 3.400 8 2.600 0 2-9 5.600-9s3 9 5.600 9c2.400 0 2.700-4 3.400-8 1-6 4-8 4-14 0-7-6-11-13-8Z';
 const icono = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -1 38 38"><rect x="-3" y="-1" width="38" height="38" fill="${d.colores.profundo}"/><path d="${MUELA}" fill="#fff" transform="translate(3.200 3.500) scale(.8)"/></svg>`;
 const logo = `<svg viewBox="0 0 32 36" aria-hidden="true"><path d="${MUELA}"/></svg>`;
+
+const whatsapp = `<svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>`;
+const flecha = '<svg class="flecha" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg>';
+const mapa = readFileSync(new URL('./mapa.svg', import.meta.url), 'utf8');
+const objeto = (n, w = 1000, h = 1000) => `<img src="cuadros/objetos/${n}.webp" width="${w}" height="${h}" loading="lazy" alt="">`;
+const medidas = (n) => (/conducto|implante/.test(n) ? [760, 950] : []);
+// Texto enorme que entra letra por letra. Los lectores de pantalla leen la palabra entera.
+const gigante = (etiqueta, clase, texto, leido = texto) => `<${etiqueta} class="gigante ${clase}"><span class="oculto">${e(leido)}</span>${[...texto].map((l, i) => `<span class="letra" aria-hidden="true" style="--i:${i}">${e(l)}</span>`).join('')}</${etiqueta}>`;
+// Bordes entre secciones: "cuspides" copia el filo de una muela, "arco" es una curva amplia.
+const BORDES = {
+  cuspides: 'M0 121V74C110 16 236 6 330 46c62 28 104 30 166 4C606 2 742 2 838 46c58 26 106 28 164 4 112-46 272-40 438 30v41Z',
+  arco: 'M0 121V96C380 6 900-26 1440 62v59Z',
+};
+const borde = (tipo, color) => `<svg class="borde" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true" style="fill:${color}"><path d="${BORDES[tipo]}"/></svg>`;
+const dudas = `https://wa.me/${d.whatsapp}?text=${encodeURIComponent('Hola, tengo una consulta.')}`;
 
 const html = `<!doctype html>
 <html lang="es-AR">
@@ -47,60 +62,78 @@ ${d.esDemo ? '<meta name="robots" content="noindex">' : ''}
 <section class="viaje" id="viaje">
   <div class="escena">
     <div class="luz" aria-hidden="true"></div>
+    ${gigante('h1', 'inicio', d.nombre, marca)}
     <div class="pieza">
       <canvas width="760" height="950" data-cuadros="cuadros/muela" data-total="90" role="img" aria-label="Muela en 3D que se abre y muestra el esmalte, la dentina y la pulpa"></canvas>
       ${d.capas.map((_, i) => `<i class="punto p${i + 1}" aria-hidden="true"></i>`).join('')}
     </div>
     <div class="paso inicio">
-      <h1>${e(d.titulo)}</h1>
+      <p class="frase">${e(d.titulo)}</p>
       <p>${e(d.bajada)}</p>
       <a class="boton" href="#pedido">Pedir turno</a>
     </div>
-    ${d.capas.map((c, i) => `<div class="paso capa c${i + 1}"><h2>${e(c.nombre)}</h2><p>${e(c.texto)}</p></div>`).join('\n    ')}
+    ${d.capas.map((c, i) => `${gigante('h2', `c${i + 1}`, c.nombre)}
+    <div class="paso capa c${i + 1}"><p>${e(c.texto)}</p><dl><div><dt>Qué sentís</dt><dd>${e(c.senti)}</dd></div><div><dt>Qué hacemos</dt><dd>${e(c.hacemos)}</dd></div></dl></div>`).join('\n    ')}
     <div class="paso cierre"><p class="frase">${e(d.cierre)}</p><a class="boton" href="#pedido">Elegir motivo y horario</a></div>
+    <ol class="indice" aria-hidden="true">${d.capas.map((c) => `<li>${e(c.nombre)}</li>`).join('')}</ol>
   </div>
 </section>
 
 <form id="pedido" class="pedido" data-whatsapp="${e(d.whatsapp)}" novalidate>
+  ${borde('cuspides', 'var(--hielo)')}
+  <div class="pedido-titulo">
+    <h2>Pedí tu turno por ${whatsapp}<span>WhatsApp</span></h2>
+    <p>Elegí tres cosas y te armamos el mensaje. Vos solo lo enviás.</p>
+  </div>
   <div class="preguntas-turno">
-    <h2>Pedí tu turno</h2>
-    <fieldset data-paso="motivo">
+    <fieldset class="motivos" data-paso="motivo">
       <legend>¿Qué te pasa?</legend>
-      <div class="opciones">${d.motivos.map((m) => `<label class="opcion"><input type="radio" name="motivo" value="${e(m.mensaje)}" data-id="${m.id}"><span>${e(m.texto)}</span></label>`).join('')}</div>
+      <div class="opciones">${d.motivos.map((m) => `<label class="opcion"><input type="radio" name="motivo" value="${e(m.mensaje)}" data-id="${m.id}"><span><b>${e(m.texto)}</b><small><i>${e(m.detalle)}</i></small>${objeto(m.imagen, ...medidas(m.imagen))}</span></label>`).join('')}</div>
       <p class="error" hidden>Elegí un motivo para que sepamos cuánto tiempo reservar.</p>
       <p class="urgencia" id="urgencia" role="status" hidden>Si tenés fiebre, la cara hinchada o te cuesta tragar o respirar, no esperes el turno: andá ya a una guardia.</p>
     </fieldset>
     <fieldset data-paso="cobertura">
       <legend>¿Cómo te atendés?</legend>
-      <div class="opciones">${radio('cobertura', 'Particular', 'Particular')}${radio('cobertura', 'obra', 'Con obra social')}</div>
+      <div class="opciones segmento">${radio('cobertura', 'Particular', 'Particular')}${radio('cobertura', 'obra', 'Con obra social')}</div>
       <label class="campo" id="campo-obra" hidden><span class="oculto">Obra social o prepaga</span>
-        <select name="obra"><option value="">¿Cuál tenés?</option>${d.obrasSociales.map((o) => `<option>${e(o)}</option>`).join('')}<option value="Otra">Otra</option></select>
+        <select name="obra"><option value="">¿Cuál tenés?</option>${d.obrasSociales.map((o) => `<option>${e(o.nombre)}</option>`).join('')}<option value="Otra">Otra</option></select>
       </label>
       <p class="error" hidden>Elegí cómo te atendés y cuál es tu cobertura.</p>
     </fieldset>
     <fieldset data-paso="horario">
       <legend>¿Cuándo te queda bien?</legend>
-      <div class="opciones">${radio('horario', 'Lo antes posible', 'Lo antes posible')}${radio('horario', 'A la mañana', 'A la mañana')}${radio('horario', 'A la tarde', 'A la tarde')}</div>
+      <div class="opciones segmento">${radio('horario', 'Lo antes posible', 'Lo antes posible')}${radio('horario', 'A la mañana', 'A la mañana')}${radio('horario', 'A la tarde', 'A la tarde')}</div>
       <p class="error" hidden>Elegí un horario.</p>
     </fieldset>
   </div>
-  <div class="mensaje">
-    <p class="mensaje-titulo">Así nos llega tu mensaje</p>
-    <p class="globo" id="mensaje"></p>
-    <button class="boton" type="submit">Enviar por WhatsApp</button>
-    <p class="listo" id="listo" role="status"></p>
+  <div class="chat">
+    <div class="chat-cabeza">${logo}<p>${e(marca)}<small>Chat de WhatsApp</small></p>${whatsapp}</div>
+    <div class="chat-cuerpo">
+      <p class="chat-nota">Así nos llega tu mensaje</p>
+      <p class="globo" id="mensaje"></p>
+    </div>
+    <div class="chat-pie">
+      <button class="boton verde" type="submit">${whatsapp}Enviar por WhatsApp</button>
+      <p class="listo" id="listo" role="status">Se abre WhatsApp con el mensaje ya escrito.</p>
+    </div>
   </div>
 </form>
 
+<div class="franja"><div class="macro"><img src="cuadros/macro.webp" width="1500" height="1200" loading="lazy" alt="Primer plano del esmalte de una muela en 3D"></div></div>
+
 <section id="tratamientos" class="tratamientos">
-  <div class="macro"><img src="cuadros/macro.webp" width="1500" height="1200" loading="lazy" alt="Primer plano del esmalte de una muela en 3D"></div>
-  <h2>Qué hacemos, dicho en fácil</h2>
-  <dl>
-    ${d.tratamientos.map(([t, x]) => `<div><dt>${e(t)}</dt><dd>${e(x)}</dd></div>`).join('\n    ')}
-  </dl>
+  <div class="carrusel">
+    <div class="escenario">
+      <h2>Qué hacemos, dicho en fácil</h2>
+      <ul class="paneles">
+        ${d.tratamientos.map((t, i) => `<li class="panel c-${t.imagen}${i ? '' : ' activo'}">${objeto(t.imagen, ...medidas(t.imagen))}<button class="lomo" type="button" aria-expanded="${!i}">${e(t.nombre)}</button><div class="detalle"><h3>${e(t.nombre)}</h3><p>${e(t.texto)}</p><a class="ir" href="#pedido" data-motivo="${t.motivo}">Pedir turno ${flecha}</a></div></li>`).join('\n        ')}
+      </ul>
+    </div>
+  </div>
 </section>
 
 <section class="implante" id="implante">
+  ${borde('arco', '#0E3F4D')}
   <div class="escena">
     <div class="pieza"><canvas width="760" height="950" data-cuadros="cuadros/implante" data-total="60" role="img" aria-label="Implante en 3D que se arma: tornillo, pilar y corona"></canvas></div>
     <div class="implante-texto">
@@ -111,47 +144,74 @@ ${d.esDemo ? '<meta name="robots" content="noindex">' : ''}
   </div>
 </section>
 
-<section class="visita">
+<section class="visita" id="visita">
+  ${borde('cuspides', 'var(--hielo)')}
   <h2>Tu primera visita</h2>
   <ol>
-    ${d.primeraVisita.map(([t, x]) => `<li><h3>${e(t)}</h3><p>${e(x)}</p></li>`).join('\n    ')}
+    ${d.primeraVisita.map((v) => `<li>${objeto(v.imagen)}<i aria-hidden="true"></i><h3>${e(v.nombre)}</h3><p>${e(v.texto)}</p></li>`).join('\n    ')}
   </ol>
 </section>
 
 <section id="equipo" class="equipo">
   <h2>Quiénes te atienden</h2>
   <ul>
-    ${d.equipo.map((p) => `<li><h3>${e(p.nombre)}</h3><p>${e(p.area)}</p></li>`).join('\n    ')}
+    ${d.equipo.map((p) => `<li><div class="retrato">${objeto(p.imagen)}</div><div class="ficha"><h3>${e(p.nombre)}</h3><p class="area">${e(p.area)}</p><p>${e(p.texto)}</p></div></li>`).join('\n    ')}
   </ul>
-  ${nota('acá van las fotos reales, con la matrícula de cada profesional y el enlace a las reseñas de Google.')}
+  ${nota('en lugar de los dibujos van las fotos reales, con la matrícula de cada profesional.')}
 </section>
 
 <section id="coberturas" class="coberturas">
-  <h2>Obras sociales y prepagas</h2>
-  <ul>${d.obrasSociales.map((o) => `<li>${e(o)}</li>`).join('')}</ul>
-  <p>Lista ${d.esDemo ? 'de ejemplo, ' : ''}actualizada en ${e(d.obrasActualizado)}. La cobertura depende de tu plan: te la confirmamos por WhatsApp antes de que vengas. También atendemos de forma particular.</p>
+  ${borde('arco', 'var(--medio)')}
+  <div>
+    <h2>Obras sociales y prepagas</h2>
+    <p>Tocá la tuya y la sumamos a tu pedido de turno.</p>
+    <p class="fecha">Lista ${d.esDemo ? 'de ejemplo, ' : ''}actualizada en ${e(d.obrasActualizado)}. La cobertura depende de tu plan: te la confirmamos antes de que vengas. También atendemos de forma particular.</p>
+  </div>
+  <ul>${d.obrasSociales.map((o) => `<li><a href="#pedido" data-obra="${e(o.nombre)}"${o.conNombre ? ' class="con-nombre"' : ''}><img src="logos/${o.logo}" alt="${o.conNombre ? '' : e(o.nombre)}" loading="lazy">${o.conNombre ? `<span>${e(o.nombre)}</span>` : ''}</a></li>`).join('')}</ul>
 </section>
 
 <section class="preguntas">
-  <h2>Antes de venir</h2>
+  ${borde('arco', 'var(--blanco)')}
+  <div class="preguntas-titulo">
+    <h2>Antes de venir</h2>
+    <p>¿Te quedó otra duda? Escribinos y te respondemos.</p>
+    <a class="boton verde" href="${e(dudas)}" target="_blank" rel="noopener">${whatsapp}Hacer una consulta</a>
+  </div>
   <div>
     ${d.preguntas.map(([p, r]) => `<details><summary>${e(p)}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16"/><path class="palo" d="M10 2v16"/></svg></summary><p>${e(r)}</p></details>`).join('\n    ')}
   </div>
 </section>
 
 <section id="ubicacion" class="ubicacion">
-  <h2>${e(d.calle)} ${e(d.numero)}<span>${e(d.zona)}</span></h2>
-  <div>
-    <dl>${d.horarios.map(([a, b]) => `<div><dt>${e(a)}</dt><dd>${e(b)}</dd></div>`).join('')}</dl>
+  <div class="mapa">
+    ${mapa}
+    <a class="pin" href="${e(d.mapa)}" target="_blank" rel="noopener" aria-label="Ver ${e(`${d.calle} ${d.numero}`)} en Google Maps">${logo}</a>
+    <a class="creditos" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+  </div>
+  <div class="lugar">
+    <h2>${e(d.calle)} ${e(d.numero)}<span>${e(d.zona)}</span></h2>
+    <dl>${d.horarios.map((h) => `<div><dt>${e(h.dias)}</dt>${h.turnos.map((t) => `<dd>${e(t)}</dd>`).join('')}</div>`).join('')}</dl>
     <a class="boton" href="${e(d.mapa)}" target="_blank" rel="noopener">Abrir en Google Maps</a>
+    ${d.esDemo ? '<p class="nota">La avenida es real. La altura es de ejemplo.</p>' : ''}
   </div>
 </section>
 </main>
 
-<footer class="pie"><p>${e(marca)}</p><p>${d.esDemo ? 'Sitio de demostración con datos ficticios.' : e(`${d.calle} ${d.numero}, ${d.zona}`)}</p></footer>
+<footer class="pie">
+  ${borde('cuspides', 'var(--accion)')}
+  <div class="pie-datos">
+    <p class="pie-frase">¿Te guardamos un lugar?</p>
+    <a class="boton oscuro" href="#pedido">Pedir turno</a>
+    <nav aria-label="Secciones"><a href="#tratamientos">Tratamientos</a><a href="#visita">Primera visita</a><a href="#equipo">Equipo</a><a href="#coberturas">Obras sociales</a></nav>
+    <address>${e(d.calle)} ${e(d.numero)}<br>${e(d.zona)}<br><a href="${e(dudas)}" target="_blank" rel="noopener">Escribinos por WhatsApp</a></address>
+  </div>
+  <p class="pie-nombre" aria-hidden="true">${e(d.nombre)}</p>
+  <p class="pie-legal">${e(marca)}${d.esDemo ? '. Sitio de demostración con datos ficticios.' : ''}</p>
+</footer>
 <div class="barra" id="barra"><a href="#pedido">Pedir turno</a><a href="#ubicacion">Cómo llegar</a></div>
 <script src="pedido.js"></script>
 <script src="escenas.js"></script>
+<script src="secciones.js"></script>
 </body>
 </html>
 `;

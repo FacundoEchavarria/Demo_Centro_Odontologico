@@ -30,7 +30,7 @@ function actualizar() {
   campoObra.hidden = valor('cobertura') !== 'obra';
   urgencia.hidden = motivo !== 'dolor';
   mensaje.textContent = texto('…');
-  listo.textContent = '';
+  listo.textContent = 'Se abre WhatsApp con el mensaje ya escrito.';
   for (const paso in pasos) if (pasos[paso]()) marcarError(paso, false);
 }
 
@@ -61,3 +61,18 @@ addEventListener('scroll', verBarra, { passive: true });
 verBarra();
 
 actualizar();
+
+// Las cartas de tratamientos y los logos completan el pedido y llevan al formulario.
+const elegir = (campo) => {
+  campo.checked = true;
+  actualizar();
+};
+for (const a of document.querySelectorAll('[data-motivo]')) {
+  a.addEventListener('click', () => elegir(form.querySelector(`[data-id="${a.dataset.motivo}"]`)));
+}
+for (const a of document.querySelectorAll('[data-obra]')) {
+  a.addEventListener('click', () => {
+    form.obra.value = a.dataset.obra;
+    elegir(form.querySelector('[name=cobertura][value=obra]'));
+  });
+}
