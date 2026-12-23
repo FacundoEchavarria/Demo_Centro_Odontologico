@@ -24,9 +24,13 @@ const texto = (vacio) =>
 
 const grupo = (paso) => form.querySelector(`[data-paso="${paso}"]`);
 const faltaObra = () => valor('cobertura') === 'obra' && !valor('obra');
+const marcar = (campo, si) => {
+  campo.querySelector('.error').hidden = !si;
+  campo.setAttribute('aria-invalid', si);
+};
 const marcarError = (paso, si) => {
-  grupo(paso).querySelector('.error').hidden = !(si && !(paso === 'cobertura' && faltaObra()));
-  if (paso === 'cobertura') campoObra.querySelector('.error').hidden = !(si && faltaObra());
+  marcar(grupo(paso), si && !(paso === 'cobertura' && faltaObra()));
+  if (paso === 'cobertura') marcar(campoObra, si && faltaObra());
 };
 
 function actualizar() {
@@ -46,7 +50,10 @@ form.addEventListener('submit', (ev) => {
   Object.keys(pasos).forEach((p) => marcarError(p, faltan.includes(p)));
   if (faltan.length) {
     const donde = faltan[0] === 'cobertura' && faltaObra() ? campoObra : grupo(faltan[0]);
-    donde.querySelector('input').focus();
+    listo.textContent = faltan.length === 1 ? 'Falta una respuesta para armar el mensaje.' : `Faltan ${faltan.length} respuestas para armar el mensaje.`;
+    // La pregunta y su aviso quedan a la vista, arriba de las opciones.
+    donde.querySelector('input').focus({ preventScroll: true });
+    donde.scrollIntoView({ block: 'start' });
     return;
   }
   const url = `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(texto(''))}`;
@@ -56,13 +63,26 @@ form.addEventListener('submit', (ev) => {
 });
 
 // En el celular, la barra aparece después de la portada y se oculta sobre el formulario.
+// En pantallas anchas, la cabecera vuelve al subir.
 const barra = document.getElementById('barra');
-const verBarra = () => {
+const cabecera = document.querySelector('.cabecera');
+const aviso = cabecera.querySelector('.aviso');
+let alto = scrollY;
+const navegar = () => {
   const r = form.getBoundingClientRect();
   barra.classList.toggle('visible', scrollY > innerHeight * 0.6 && (r.top > innerHeight || r.bottom < 0));
+  const suelta = scrollY > (aviso?.offsetHeight ?? 0);
+  cabecera.classList.toggle('suelta', suelta && (scrollY > innerHeight * 0.5 || cabecera.classList.contains('suelta')));
+  if (Math.abs(scrollY - alto) > 6) {
+    cabecera.classList.toggle('visible', scrollY < alto);
+    alto = scrollY;
+  }
 };
-addEventListener('scroll', verBarra, { passive: true });
-verBarra();
+addEventListener('scroll', navegar, { passive: true });
+navegar();
+
+const menu = document.getElementById('menu');
+menu.addEventListener('click', (ev) => { if (ev.target.closest('a')) menu.hidePopover(); });
 
 actualizar();
 

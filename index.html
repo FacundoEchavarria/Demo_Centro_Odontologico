@@ -10,7 +10,22 @@
 <meta name="theme-color" content="#082B35">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-3%20-1%2038%2038%22%3E%3Crect%20x%3D%22-3%22%20y%3D%22-1%22%20width%3D%2238%22%20height%3D%2238%22%20fill%3D%22%23082B35%22%2F%3E%3Cpath%20d%3D%22M16%204C9%201%203%205%203%2012c0%206%203%208%204%2014%20.7%204%201%208%203.400%208%202.600%200%202-9%205.600-9s3%209%205.600%209c2.400%200%202.700-4%203.400-8%201-6%204-8%204-14%200-7-6-11-13-8Z%22%20fill%3D%22%23fff%22%20transform%3D%22translate(3.200%203.500)%20scale(.8)%22%2F%3E%3C%2Fsvg%3E">
-<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("anima")</script>
+<script>
+// Con movimiento reducido o poca altura (celular acostado, zoom) la página va sin escenas fijas.
+(() => {
+  const menos = matchMedia('(prefers-reduced-motion: reduce)');
+  const tactil = matchMedia('(pointer: coarse)');
+  let ancho;
+  const medir = () => {
+    // En el celular la barra del navegador cambia el alto al bajar: ahí solo cuenta girar la pantalla.
+    if (innerWidth === ancho && tactil.matches) return;
+    ancho = innerWidth;
+    document.documentElement.classList.toggle('anima', !menos.matches && innerHeight >= 544);
+  };
+  medir();
+  addEventListener('resize', medir);
+})();
+</script>
 <link rel="stylesheet" href="estilos.css">
 <style>:root{--profundo:#082B35;--medio:#11495A;--hielo:#EDF4F5;--accion:#86E0D8;--pulpa:#FF7A66}</style>
 </head>
@@ -21,12 +36,10 @@
   <p class="aviso">Sitio de demostración. El consultorio, el equipo y los datos son ficticios.</p>
   <a class="marca" href="#inicio"><svg viewBox="0 0 32 36" aria-hidden="true"><path d="M16 4C9 1 3 5 3 12c0 6 3 8 4 14 .7 4 1 8 3.400 8 2.600 0 2-9 5.600-9s3 9 5.600 9c2.400 0 2.700-4 3.400-8 1-6 4-8 4-14 0-7-6-11-13-8Z"/></svg><span>Marfil</span> <small>Centro Odontológico</small></a>
   <nav aria-label="Principal">
-    <a href="#tratamientos">Tratamientos</a>
-    <a href="#equipo">Equipo</a>
-    <a href="#coberturas">Obras sociales</a>
-    <a href="#ubicacion">Cómo llegar</a>
+    <a href="#coberturas">Obras sociales</a><a href="#tratamientos">Tratamientos</a><a href="#equipo">Equipo</a><a href="#ubicacion">Cómo llegar</a>
   </nav>
   <a class="boton chico" href="#pedido">Pedir turno</a>
+  <button class="abre-menu" type="button" popovertarget="menu">Menú</button>
 </header>
 
 <main>
@@ -60,26 +73,26 @@
     <p>Elegí tres cosas y te armamos el mensaje. Vos solo lo enviás.</p>
   </div>
   <div class="preguntas-turno">
-    <fieldset class="motivos" data-paso="motivo">
+    <fieldset class="motivos" data-paso="motivo" role="radiogroup" aria-required="true" aria-describedby="error-motivo">
       <legend>¿Qué te pasa?</legend>
+      <p class="error" id="error-motivo" hidden>Elegí un motivo para que sepamos cuánto tiempo reservar.</p>
       <div class="opciones"><label class="opcion"><input type="radio" name="motivo" value="Me duele un diente o una muela" data-id="dolor"><span><b>Me duele</b><small><i>Dolor al morder, con frío o de golpe</i></small><img src="cuadros/objetos/conducto.webp" width="760" height="950" loading="lazy" alt=""></span></label><label class="opcion"><input type="radio" name="motivo" value="Se me rompió un diente o un arreglo" data-id="rotura"><span><b>Se me rompió</b><small><i>Un diente, una muela o un arreglo</i></small><img src="cuadros/objetos/arreglo.webp" width="1000" height="1000" loading="lazy" alt=""></span></label><label class="opcion"><input type="radio" name="motivo" value="Control y limpieza" data-id="control"><span><b>Control y limpieza</b><small><i>Para revisar y sacar el sarro</i></small><img src="cuadros/objetos/limpieza.webp" width="1000" height="1000" loading="lazy" alt=""></span></label><label class="opcion"><input type="radio" name="motivo" value="Quiero alinear los dientes" data-id="alinear"><span><b>Quiero alinearlos</b><small><i>Con brackets o alineadores</i></small><img src="cuadros/objetos/ortodoncia.webp" width="1000" height="1000" loading="lazy" alt=""></span></label><label class="opcion"><input type="radio" name="motivo" value="Me falta un diente y quiero ver opciones" data-id="falta"><span><b>Me falta una pieza</b><small><i>Implantes o prótesis</i></small><img src="cuadros/objetos/implante.webp" width="760" height="950" loading="lazy" alt=""></span></label><label class="opcion"><input type="radio" name="motivo" value="Quiero mejorar cómo se ven mis dientes" data-id="estetica"><span><b>Quiero que se vean mejor</b><small><i>Color, forma o bordes gastados</i></small><img src="cuadros/objetos/espejo.webp" width="1000" height="1000" loading="lazy" alt=""></span></label><label class="opcion"><input type="radio" name="motivo" value="El turno es para mi hijo o hija" data-id="chicos"><span><b>Es para mi hijo o hija</b><small><i>Primera visita, control o una urgencia</i></small><img src="cuadros/objetos/chicos.webp" width="1000" height="1000" loading="lazy" alt=""></span></label></div>
-      <p class="error" hidden>Elegí un motivo para que sepamos cuánto tiempo reservar.</p>
       <p class="urgencia" id="urgencia" role="status" hidden>Si tenés fiebre, la cara hinchada o te cuesta tragar o respirar, no esperes el turno: andá ya a una guardia.</p>
     </fieldset>
-    <fieldset data-paso="cobertura">
+    <fieldset data-paso="cobertura" role="radiogroup" aria-required="true" aria-describedby="error-cobertura">
       <legend>¿Cómo te atendés?</legend>
+      <p class="error" id="error-cobertura" hidden>Elegí cómo te atendés.</p>
       <div class="opciones segmento"><label class="opcion"><input type="radio" name="cobertura" value="Particular"><span>Particular</span></label><label class="opcion"><input type="radio" name="cobertura" value="obra"><span>Con obra social</span></label></div>
-      <p class="error" hidden>Elegí cómo te atendés.</p>
     </fieldset>
-    <fieldset data-paso="horario">
+    <fieldset data-paso="horario" role="radiogroup" aria-required="true" aria-describedby="error-horario">
       <legend>¿Cuándo te queda bien?</legend>
+      <p class="error" id="error-horario" hidden>Elegí un horario.</p>
       <div class="opciones segmento"><label class="opcion"><input type="radio" name="horario" value="Lo antes posible"><span>Lo antes posible</span></label><label class="opcion"><input type="radio" name="horario" value="A la mañana"><span>A la mañana</span></label><label class="opcion"><input type="radio" name="horario" value="A la tarde"><span>A la tarde</span></label></div>
-      <p class="error" hidden>Elegí un horario.</p>
     </fieldset>
-    <fieldset class="obras" id="campo-obra" hidden>
+    <fieldset class="obras" id="campo-obra" hidden role="radiogroup" aria-required="true" aria-describedby="error-obra">
       <legend>¿Cuál tenés?</legend>
+      <p class="error" id="error-obra" hidden>Elegí tu obra social o prepaga.</p>
       <div class="opciones"><label class="opcion"><input type="radio" name="obra" value="Subsidio de Salud"><span><img src="logos/ipsst.png" alt="Subsidio de Salud"></span></label><label class="opcion"><input type="radio" name="obra" value="OSDE"><span><img src="logos/osde.png" alt="OSDE"></span></label><label class="opcion"><input type="radio" name="obra" value="Swiss Medical"><span><img src="logos/swiss-medical.png" alt=""><b>Swiss Medical</b></span></label><label class="opcion"><input type="radio" name="obra" value="Sancor Salud"><span><img src="logos/sancor-salud.svg" alt="Sancor Salud"></span></label><label class="opcion"><input type="radio" name="obra" value="Medifé"><span><img src="logos/medife.svg" alt="Medifé"></span></label><label class="opcion"><input type="radio" name="obra" value="Galeno"><span><img src="logos/galeno.png" alt="Galeno"></span></label><label class="opcion"><input type="radio" name="obra" value="Otra"><span><b>Otra</b></span></label></div>
-      <p class="error" hidden>Elegí tu obra social o prepaga.</p>
     </fieldset>
   </div>
   <div class="chat">
@@ -94,6 +107,15 @@
     </div>
   </div>
 </form>
+
+<section id="coberturas" class="coberturas">
+  <div>
+    <h2>Obras sociales y prepagas</h2>
+    <p>Tocá la tuya y la sumamos a tu pedido de turno.</p>
+    <p class="fecha">Lista de ejemplo, actualizada en diciembre de 2026. La cobertura depende de tu plan: te la confirmamos antes de que vengas. También atendemos de forma particular.</p>
+  </div>
+  <ul><li><a href="#pedido" data-obra="Subsidio de Salud"><img src="logos/ipsst.png" alt="Subsidio de Salud" loading="lazy"></a></li><li><a href="#pedido" data-obra="OSDE"><img src="logos/osde.png" alt="OSDE" loading="lazy"></a></li><li><a href="#pedido" data-obra="Swiss Medical" class="con-nombre"><img src="logos/swiss-medical.png" alt="" loading="lazy"><span>Swiss Medical</span></a></li><li><a href="#pedido" data-obra="Sancor Salud"><img src="logos/sancor-salud.svg" alt="Sancor Salud" loading="lazy"></a></li><li><a href="#pedido" data-obra="Medifé"><img src="logos/medife.svg" alt="Medifé" loading="lazy"></a></li><li><a href="#pedido" data-obra="Galeno"><img src="logos/galeno.png" alt="Galeno" loading="lazy"></a></li></ul>
+</section>
 
 <div class="franja"><div class="macro"><img src="cuadros/macro.webp" width="1500" height="1200" loading="lazy" alt="Primer plano del esmalte de una muela en 3D"></div></div>
 
@@ -145,15 +167,6 @@
   <p class="nota"><strong>Nota de la demo:</strong> en lugar de los dibujos van las fotos reales, con la matrícula de cada profesional.</p>
 </section>
 
-<section id="coberturas" class="coberturas">
-  <div>
-    <h2>Obras sociales y prepagas</h2>
-    <p>Tocá la tuya y la sumamos a tu pedido de turno.</p>
-    <p class="fecha">Lista de ejemplo, actualizada en diciembre de 2026. La cobertura depende de tu plan: te la confirmamos antes de que vengas. También atendemos de forma particular.</p>
-  </div>
-  <ul><li><a href="#pedido" data-obra="Subsidio de Salud"><img src="logos/ipsst.png" alt="Subsidio de Salud" loading="lazy"></a></li><li><a href="#pedido" data-obra="OSDE"><img src="logos/osde.png" alt="OSDE" loading="lazy"></a></li><li><a href="#pedido" data-obra="Swiss Medical" class="con-nombre"><img src="logos/swiss-medical.png" alt="" loading="lazy"><span>Swiss Medical</span></a></li><li><a href="#pedido" data-obra="Sancor Salud"><img src="logos/sancor-salud.svg" alt="Sancor Salud" loading="lazy"></a></li><li><a href="#pedido" data-obra="Medifé"><img src="logos/medife.svg" alt="Medifé" loading="lazy"></a></li><li><a href="#pedido" data-obra="Galeno"><img src="logos/galeno.png" alt="Galeno" loading="lazy"></a></li></ul>
-</section>
-
 <section class="preguntas">
   <div class="preguntas-titulo">
     <h2>Antes de venir</h2>
@@ -191,13 +204,17 @@
   <div class="pie-datos">
     <p class="pie-frase">¿Te guardamos un lugar?</p>
     <a class="boton oscuro" href="#pedido">Pedir turno</a>
-    <nav aria-label="Secciones"><a href="#tratamientos">Tratamientos</a><a href="#visita">Primera visita</a><a href="#equipo">Equipo</a><a href="#coberturas">Obras sociales</a></nav>
+    <nav aria-label="Secciones"><a href="#coberturas">Obras sociales</a><a href="#tratamientos">Tratamientos</a><a href="#visita">Primera visita</a><a href="#equipo">Equipo</a></nav>
     <address>Av. Aconquija 2250<br>Yerba Buena, Tucumán<br><a href="https://wa.me/?text=Hola%2C%20tengo%20una%20consulta." target="_blank" rel="noopener">Escribinos por WhatsApp</a></address>
   </div>
   <p class="pie-nombre" aria-hidden="true"><span>M</span><span>a</span><span>r</span><span>f</span><span>i</span><span>l</span></p>
   <p class="pie-legal">Marfil Centro Odontológico. Sitio de demostración con datos ficticios.</p>
 </footer>
-<div class="barra" id="barra"><a href="#pedido">Pedir turno</a><a href="#ubicacion">Cómo llegar</a></div>
+<div class="barra" id="barra"><a href="#pedido">Pedir turno</a><button type="button" popovertarget="menu">Menú</button></div>
+<nav class="menu" id="menu" popover aria-label="Menú">
+  <a href="#coberturas">Obras sociales</a><a href="#tratamientos">Tratamientos</a><a href="#visita">Primera visita</a><a href="#equipo">Equipo</a><a href="#ubicacion">Cómo llegar</a>
+  <button type="button" popovertarget="menu" popovertargetaction="hide">Cerrar</button>
+</nav>
 <script src="pedido.js"></script>
 <script src="escenas.js"></script>
 <script src="secciones.js"></script>

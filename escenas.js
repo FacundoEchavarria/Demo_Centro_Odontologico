@@ -1,6 +1,9 @@
 // Las piezas 3D son secuencias de imágenes: el scroll elige qué cuadro se ve.
 (() => {
-  const anima = document.documentElement.classList.contains('anima');
+  const raiz = document.documentElement;
+  const mueve = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Sin escenas fijas, cada pieza muestra un solo cuadro.
+  const quieta = () => !raiz.classList.contains('anima');
   const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const interpolar = (x, xs, ys) => {
     const i = Math.max(1, xs.findIndex((v) => x <= v));
@@ -8,12 +11,12 @@
     return ys[i - 1] + ((ys[i] - ys[i - 1]) * (x - xs[i - 1])) / (xs[i] - xs[i - 1]);
   };
 
-  function pieza(seccion, fijo) {
+  function pieza(seccion, reposo) {
     const canvas = seccion.querySelector('canvas');
     const ctx = canvas.getContext('2d');
     const { cuadros, total } = canvas.dataset;
     const imgs = [];
-    let pedido = fijo;
+    let pedido = quieta() ? reposo : 0;
     let dibujado = -1;
 
     const cargar = (i) => new Promise((ok) => {
@@ -40,27 +43,27 @@
     }
 
     async function cargarTodo() {
-      await cargar(fijo);
+      await cargar(quieta() ? reposo : 0);
       seccion.classList.add('lista');
-      if (!anima) return;
+      if (quieta()) return;
       for (const paso of [12, 4, 1]) {
         const tanda = [];
         for (let i = 0; i < total; i += paso) tanda.push(cargar(i));
         await Promise.all(tanda);
       }
     }
-    return { dibujar, cargarTodo, total: Number(total) };
+    return { dibujar, cargarTodo, reposar: () => dibujar(reposo), total: Number(total) };
   }
 
   const viaje = document.getElementById('viaje');
   const implante = document.getElementById('implante');
   const muela = pieza(viaje, 0);
-  const tornillo = pieza(implante, anima ? 0 : 59);
+  const tornillo = pieza(implante, 59);
   muela.cargarTodo();
   new IntersectionObserver((es, ob) => {
     if (es.some((x) => x.isIntersecting)) { ob.disconnect(); tornillo.cargarTodo(); }
   }, { rootMargin: '200% 0px' }).observe(implante);
-  if (!anima) return;
+  if (!mueve) return;
 
   const de = (c) => [...viaje.querySelectorAll(c)];
   // Cada capa ocupa su tramo del recorrido, sin huecos entre una y otra.
@@ -92,6 +95,13 @@
   let antes = 0;
 
   function cuadro(ahora) {
+    if (quieta()) {
+      muela.reposar();
+      tornillo.reposar();
+      viaje.style.removeProperty('--pulpa-luz');
+      activo = false;
+      return;
+    }
     // Suavizado por tiempo: tarda lo mismo en pantallas rápidas y lentas.
     const k = 1 - Math.exp(-Math.min(ahora - antes, 100) / 90);
     antes = ahora;
@@ -133,6 +143,15 @@
   }
   const mover = () => { if (!activo) { activo = true; antes = performance.now(); requestAnimationFrame(cuadro); } };
   addEventListener('scroll', mover, { passive: true });
-  addEventListener('resize', mover);
+  // Al girar la pantalla puede cambiar de versión y faltar cuadros.
+  let antesQuieta = quieta();
+  addEventListener('resize', () => {
+    if (quieta() !== antesQuieta) {
+      antesQuieta = quieta();
+      muela.cargarTodo();
+      if (implante.classList.contains('lista')) tornillo.cargarTodo();
+    }
+    mover();
+  });
   mover();
 })();

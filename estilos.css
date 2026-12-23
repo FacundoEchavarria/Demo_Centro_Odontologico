@@ -22,6 +22,7 @@ h2 { font-size: clamp(2.25rem, 4.6vw, 4rem); font-weight: 400; line-height: 1.06
 p { text-wrap: pretty; }
 a { color: inherit; text-underline-offset: .22em; }
 :focus-visible { outline: 3px solid var(--medio); outline-offset: 3px; }
+html:not(.anima) { scroll-behavior: auto; }
 [hidden] { display: none !important; }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .saltar { position: fixed; z-index: 20; top: .75rem; left: .75rem; padding: .75rem 1rem; background: var(--accion); color: var(--profundo); transform: translateY(-200%); }
@@ -42,6 +43,28 @@ a { color: inherit; text-underline-offset: .22em; }
 .cabecera nav a { padding: .6rem 0; font-size: 1rem; text-decoration: none; }
 .cabecera nav a:hover { text-decoration: underline; }
 .cabecera :focus-visible, .viaje :focus-visible, .implante :focus-visible, .ubicacion :focus-visible { outline-color: var(--accion); }
+
+/* Pasada la portada, la cabecera se esconde y vuelve al subir. */
+.cabecera.suelta { position: fixed; padding-block: .75rem; background: var(--profundo); box-shadow: 0 14px 28px -18px rgb(0 0 0 / .6); transform: translateY(-110%); visibility: hidden; }
+.cabecera.suelta.visible { transform: none; visibility: visible; }
+.anima .cabecera.suelta { transition: transform .45s var(--salida), visibility 0s .45s; }
+.anima .cabecera.suelta.visible { transition: transform .45s var(--salida), visibility 0s; }
+.cabecera.suelta { z-index: 9; }
+.suelta .aviso { display: none; }
+.abre-menu { display: none; min-height: 2.75rem; padding: .5rem 1.25rem; border: 1px solid #4E95A2; border-radius: 4px; background: none; color: inherit; font: 600 1rem/1.2 'Funnel Sans', sans-serif; cursor: pointer; }
+.abre-menu:hover { border-color: var(--accion); color: var(--accion); }
+
+/* Menú: sube desde la barra en el celular y baja desde la cabecera en pantallas anchas. */
+.menu { position: fixed; inset: 0 0 auto auto; width: min(24rem, 100%); max-height: 100dvh; margin: 0; padding: 1.25rem var(--margen) 1.25rem 2rem; overflow: auto; border: 0; border-radius: 0 0 0 1.5rem; background: var(--profundo); color: var(--blanco); }
+.menu::backdrop { background: rgb(8 43 53 / .55); }
+.menu a { display: flex; align-items: center; min-height: 3.25rem; border-bottom: 1px solid #2C5C69; font: 400 1.5rem/1.2 'Funnel Display', sans-serif; letter-spacing: -.015em; text-decoration: none; }
+.menu a:hover { color: var(--accion); }
+.menu button { min-height: 3rem; margin-top: .75rem; padding: 0; border: 0; background: none; color: var(--accion); font: 600 1.0625rem/1.2 'Funnel Sans', sans-serif; cursor: pointer; }
+.menu :focus-visible, .barra :focus-visible { outline-color: var(--accion); outline-offset: -3px; }
+.barra a:first-child:focus-visible { outline-color: var(--profundo); }
+.anima .menu:popover-open { animation: entrar .45s var(--salida); }
+@keyframes entrar { from { opacity: 0; transform: translateY(var(--desde, -2rem)); } }
+@supports not selector(:popover-open) { .menu, .abre-menu { display: none !important; } }
 
 /* La muela que se abre */
 .viaje { position: relative; background: var(--profundo); color: var(--blanco); }
@@ -66,7 +89,7 @@ h2.gigante { font-size: min(17vw, 33vh); }
 .paso dd { margin-top: .25rem; line-height: 1.45; }
 .indice { display: none; }
 
-.anima .viaje { height: 620vh; }
+.anima .viaje { height: 420vh; }
 .anima .viaje .escena { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 34rem; padding: 0; }
 .anima .viaje .pieza { position: absolute; z-index: 1; top: max(4%, calc(52% - 28vw)); right: 5vw; width: auto; height: min(96%, 56vw); margin: 0; opacity: 0; }
 .anima .viaje.lista .pieza { opacity: 1; animation: llegar 1.5s var(--salida); }
@@ -159,7 +182,9 @@ legend { padding: 0; margin-bottom: 1rem; font-size: 1.375rem; font-weight: 500;
 .obras .opcion > span::after { content: ''; position: absolute; top: 50%; left: 1.17rem; width: .38rem; height: .62rem; margin-top: -.38rem; border: solid var(--blanco); border-width: 0 2px 2px 0; transform: rotate(42deg) scale(0); transition: transform .4s var(--salida); }
 .obras input:checked + span::before { border-color: var(--profundo); background: var(--profundo); }
 .obras input:checked + span::after { transform: rotate(42deg); }
-.error { margin-top: .75rem; color: #A32A18; font-weight: 600; }
+.error { margin: -.35rem 0 .9rem; color: #A32A18; font-weight: 600; line-height: 1.35; }
+.preguntas-turno fieldset { scroll-margin-top: 5.5rem; }
+[aria-invalid="true"] .opcion > span, .segmento:is([aria-invalid="true"] *) { border-color: #A32A18; }
 .urgencia { margin-top: 1rem; padding: 1rem 1.25rem; border-radius: 4px; background: #FFE1DA; color: #5C160B; font-weight: 600; }
 .chat { overflow: hidden; border-radius: 14px; background: var(--blanco); box-shadow: 0 24px 60px -20px rgb(8 43 53 / .35); }
 .chat-cabeza { display: flex; align-items: center; gap: .85rem; padding: 1rem 1.25rem; background: var(--medio); color: var(--blanco); font-weight: 600; line-height: 1.25; }
@@ -204,7 +229,7 @@ html:not(.anima) .paneles { display: grid; grid-template-columns: repeat(auto-fi
 html:not(.anima) .panel { display: flex; align-items: flex-end; min-height: 33rem; padding: 1.75rem; }
 html:not(.anima) .panel img { top: 0; left: 50%; height: 19rem; translate: -50% 0; }
 
-.anima .carrusel { height: 380vh; }
+.anima .carrusel { height: 290vh; }
 .anima .escenario { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 34rem; }
 .anima .paneles { display: flex; flex: 1; gap: .75rem; min-height: 0; }
 .anima .panel { --alto: min(66vh, 46rem); flex: 0 1 clamp(4.75rem, 7.5vw, 8.5rem); transition: flex-grow .9s var(--salida); }
@@ -229,7 +254,7 @@ html:not(.anima) .panel img { top: 0; left: 50%; height: 19rem; translate: -50% 
 .implante h3 { font-size: 1.625rem; font-weight: 500; line-height: 1.25; }
 .implante li p, .aclara { color: var(--suave); }
 .aclara { max-width: 30rem; font-size: 1rem; }
-.anima .implante { height: 560vh; }
+.anima .implante { height: 340vh; }
 .anima .implante .escena { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 34rem; }
 .anima .implante .pieza { height: 86vh; }
 .anima .implante li { opacity: .5; transition: opacity .5s; }
@@ -258,7 +283,7 @@ html:not(.anima) .panel img { top: 0; left: 50%; height: 19rem; translate: -50% 
 .visita img { display: block; width: auto; height: var(--alto); max-width: 100%; object-fit: contain; }
 .visita i { position: relative; z-index: 1; display: block; width: 1.25rem; height: 1.25rem; margin-top: calc(-.625rem + 1px); border: 2px solid var(--medio); border-radius: 50%; background: var(--hielo); transition: background-color .4s, scale .6s var(--salida); }
 .visita li.activo i, html:not(.anima) .visita i { background: var(--medio); }
-.anima .visita { height: 340vh; }
+.anima .visita { height: 260vh; }
 .anima .fijo { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; height: 100vh; height: 100svh; min-height: 32rem; padding-block: 2rem; }
 .anima .visita li.activo i { scale: 1.25; }
 .anima .visita img { transition: opacity .7s, transform 1.3s var(--salida), filter .7s; }
@@ -300,6 +325,7 @@ html:not(.anima) .panel img { top: 0; left: 50%; height: 19rem; translate: -50% 
 .preguntas { display: grid; grid-template-columns: 1fr 1.7fr; gap: 3rem clamp(2.5rem, 5vw, 5rem); align-items: start; padding: var(--aire) max(var(--margen), calc((100vw - 90rem) / 2)); }
 .preguntas-titulo { position: sticky; top: 4rem; }
 .preguntas-titulo p { margin: 1.25rem 0 1.75rem; color: var(--gris); font-size: 1.1875rem; }
+.preguntas { background: var(--hielo); }
 details { overflow: hidden; border-bottom: 1px solid var(--linea); }
 summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.35rem 0; font-size: 1.25rem; font-weight: 500; list-style: none; cursor: pointer; transition: color .25s; }
 summary::-webkit-details-marker { display: none; }
@@ -352,11 +378,12 @@ details p { max-width: 38em; padding-bottom: 1.6rem; color: var(--gris); }
 .anima .pie { position: sticky; bottom: 0; margin-top: calc(-1 * var(--esquina)); padding-top: calc(var(--esquina) + clamp(2.5rem, 5vw, 4.5rem)); }
 .barra { display: none; }
 
-@media (max-width: 1040px) { .cabecera nav { display: none; } }
+@media (max-width: 1040px) { .cabecera nav { display: none; } .abre-menu { display: block; } .cabecera { column-gap: .75rem; } }
 
 /* Celulares y pantallas verticales: la pieza arriba y el texto abajo. */
 @media (max-width: 800px), (max-aspect-ratio: 1/1) {
-  .boton.chico { display: none; }
+  .boton.chico, .cabecera.suelta { display: none; }
+  .menu { --desde: 3rem; inset: auto 0 0; width: 100%; padding: 1.25rem var(--margen) calc(.75rem + env(safe-area-inset-bottom)); border-radius: 1.5rem 1.5rem 0 0; }
   .aviso { margin-bottom: .5rem; }
   .luz { background: radial-gradient(90vmax 55vmax at 50% 34%, #1B6072 0%, #0E3F4D 42%, transparent 72%); }
   .luz::after { background: radial-gradient(70vmax 46vmax at 50% 38%, #7A2F2B 0%, #4A2A30 38%, transparent 70%); }
@@ -374,7 +401,6 @@ details p { max-width: 38em; padding-bottom: 1.6rem; color: var(--gris); }
   .paso dl { gap: 1.25rem; margin-top: .85rem; padding-top: .75rem; }
   .paso dt, .paso dd { font-size: 1rem; line-height: 1.35; }
   .paso .boton { margin-top: 1rem; }
-  .anima .carrusel { height: 420vh; }
   .anima .escenario { padding: 2rem var(--margen) 4.75rem; gap: 1.25rem; }
   .anima .paneles { flex-direction: column; gap: .5rem; }
   .anima .panel { --alto: min(38svh, 20rem); flex-basis: 3.25rem; }
@@ -402,7 +428,7 @@ details p { max-width: 38em; padding-bottom: 1.6rem; color: var(--gris); }
   .pie { padding-bottom: 5.5rem; }
   .barra { position: fixed; z-index: 10; inset: auto 0 0; display: grid; grid-template-columns: 1.4fr 1fr; background: var(--profundo); transform: translateY(100%); visibility: hidden; transition: transform .45s var(--salida), visibility 0s .45s; }
   .barra.visible { transform: none; visibility: visible; transition: transform .45s var(--salida), visibility 0s; }
-  .barra a { display: grid; place-items: center; min-height: 3.75rem; padding-bottom: env(safe-area-inset-bottom); color: var(--blanco); font-weight: 600; text-decoration: none; }
+  .barra :is(a, button) { display: grid; place-items: center; min-height: 3.75rem; padding: 0 0 env(safe-area-inset-bottom); border: 0; background: none; color: var(--blanco); font: 600 1.125rem/1.2 'Funnel Sans', sans-serif; text-decoration: none; cursor: pointer; }
   .barra a:first-child { background: var(--accion); color: var(--profundo); }
 }
 
@@ -469,4 +495,30 @@ details p { max-width: 38em; padding-bottom: 1.6rem; color: var(--gris); }
   .fijo h2 { font-size: 1.75rem; }
   .visita ol { --alto: 4rem; gap: .6rem; margin-top: .75rem; }
   .visita li p { font-size: .9375rem; line-height: 1.32; }
+}
+
+/* Poca altura (celular acostado o zoom): todo a la vista, sin escenas fijas y en dos columnas. */
+@media (max-height: 543px) and (min-width: 600px) {
+  html:not(.anima) .paneles { grid-template-columns: 1fr 1fr; }
+  html:not(.anima) .panel { min-height: 23.5rem; padding: 1.25rem; }
+  html:not(.anima) .panel img { height: 11rem; }
+  html:not(.anima) .panel h3 { font-size: 1.5rem; }
+  html:not(.anima) .panel p { margin-top: .4rem; font-size: 1.0625rem; }
+}
+
+/* Marca en dos renglones para que el menú entre al lado. */
+@media (max-width: 480px) {
+  .cabecera { flex-wrap: wrap; }
+  .marca { display: grid; grid-template-columns: auto auto; gap: 0 .65rem; }
+  .marca svg { grid-row: 1 / 3; }
+  .marca small { padding-top: .2rem; font-size: .9375rem; }
+}
+html:not(.anima) .viaje :is(h2.gigante, .cierre) { margin-top: 4.5rem; }
+@media (max-height: 543px) and (min-aspect-ratio: 1/1) {
+  html:not(.anima) .viaje .escena { padding-top: 6.5rem; }
+  html:not(.anima) .viaje .pieza { position: absolute; top: 6rem; right: var(--margen); width: auto; height: 17rem; }
+  html:not(.anima) .luz { background: radial-gradient(28rem 24rem at 80% 14rem, #1B6072 0%, #0E3F4D 42%, transparent 72%); }
+  html:not(.anima) h1.gigante { font-size: min(21.5vw, 9rem); }
+  html:not(.anima) .paso.inicio { max-width: 55%; margin-top: .75rem; }
+  html:not(.anima) .paso.inicio .boton { margin-top: 1rem; }
 }

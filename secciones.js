@@ -1,8 +1,9 @@
 (() => {
-  const anima = document.documentElement.classList.contains('anima');
+  const mueve = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const quieta = () => !document.documentElement.classList.contains('anima');
 
   // Preguntas: se abren y se cierran con una transición de altura.
-  if (anima) {
+  if (mueve) {
     for (const d of document.querySelectorAll('details')) {
       const titulo = d.querySelector('summary');
       const texto = d.querySelector('p');
@@ -31,7 +32,7 @@
   // Tratamientos: el scroll abre un panel por vez. Tocar uno lleva hasta él.
   const carrusel = document.querySelector('.carrusel');
   const paneles = [...carrusel.querySelectorAll('.panel')];
-  if (anima) {
+  if (mueve) {
     const recorrido = () => carrusel.offsetHeight - innerHeight;
     const abrir = () => {
       const p = Math.min(0.999, Math.max(0, -carrusel.getBoundingClientRect().top / recorrido()));
@@ -50,7 +51,7 @@
     abrir();
   }
 
-  if (!anima) return;
+  if (!mueve) return;
   const lim = (x) => Math.min(1, Math.max(0, x));
 
   // Primera visita: la sección queda fija mientras los tres pasos aparecen de a uno.
@@ -61,9 +62,14 @@
   // Pie: queda debajo de la página y se descubre al llegar al final; el nombre sube letra por letra.
   const pie = document.querySelector('.pie');
   const letras = [...pie.querySelectorAll('.pie-nombre span')];
-  pie.addEventListener('focusin', () => scrollTo({ top: document.documentElement.scrollHeight }));
+  pie.addEventListener('focusin', () => quieta() || scrollTo({ top: document.documentElement.scrollHeight }));
 
   const avanzar = () => {
+    if (quieta()) {
+      lista.style.removeProperty('--avance');
+      letras.forEach((l) => l.style.removeProperty('transform'));
+      return;
+    }
     const r = visita.getBoundingClientRect();
     const p = lim(-r.top / (r.height - innerHeight) / 0.85);
     lista.style.setProperty('--avance', p);

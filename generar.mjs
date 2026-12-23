@@ -19,6 +19,8 @@ const objeto = (n, w = 1000, h = 1000) => `<img src="cuadros/objetos/${n}.webp" 
 const medidas = (n) => (/conducto|implante/.test(n) ? [760, 950] : []);
 // Texto enorme que entra letra por letra. Los lectores de pantalla leen la palabra entera.
 const gigante = (etiqueta, clase, texto, leido = texto) => `<${etiqueta} class="gigante ${clase}"><span class="oculto">${e(leido)}</span>${[...texto].map((l, i) => `<span class="letra" aria-hidden="true" style="--i:${i}">${e(l)}</span>`).join('')}</${etiqueta}>`;
+const SECCIONES = { coberturas: 'Obras sociales', tratamientos: 'Tratamientos', visita: 'Primera visita', equipo: 'Equipo', ubicacion: 'Cómo llegar' };
+const enlaces = (ids) => ids.map((id) => `<a href="#${id}">${SECCIONES[id]}</a>`).join('');
 const dudas = `https://wa.me/${d.whatsapp}?text=${encodeURIComponent('Hola, tengo una consulta.')}`;
 
 const html = `<!doctype html>
@@ -33,7 +35,22 @@ const html = `<!doctype html>
 <meta name="theme-color" content="${d.colores.profundo}">
 ${d.esDemo ? '<meta name="robots" content="noindex">' : ''}
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(icono)}">
-<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("anima")</script>
+<script>
+// Con movimiento reducido o poca altura (celular acostado, zoom) la página va sin escenas fijas.
+(() => {
+  const menos = matchMedia('(prefers-reduced-motion: reduce)');
+  const tactil = matchMedia('(pointer: coarse)');
+  let ancho;
+  const medir = () => {
+    // En el celular la barra del navegador cambia el alto al bajar: ahí solo cuenta girar la pantalla.
+    if (innerWidth === ancho && tactil.matches) return;
+    ancho = innerWidth;
+    document.documentElement.classList.toggle('anima', !menos.matches && innerHeight >= 544);
+  };
+  medir();
+  addEventListener('resize', medir);
+})();
+</script>
 <link rel="stylesheet" href="estilos.css">
 <style>:root{${Object.entries(d.colores).map(([k, v]) => `--${k}:${v}`).join(';')}}</style>
 </head>
@@ -44,12 +61,10 @@ ${d.esDemo ? '<meta name="robots" content="noindex">' : ''}
   ${d.esDemo ? '<p class="aviso">Sitio de demostración. El consultorio, el equipo y los datos son ficticios.</p>' : ''}
   <a class="marca" href="#inicio">${logo}<span>${e(d.nombre)}</span> <small>${e(d.rubro)}</small></a>
   <nav aria-label="Principal">
-    <a href="#tratamientos">Tratamientos</a>
-    <a href="#equipo">Equipo</a>
-    <a href="#coberturas">Obras sociales</a>
-    <a href="#ubicacion">Cómo llegar</a>
+    ${enlaces(['coberturas', 'tratamientos', 'equipo', 'ubicacion'])}
   </nav>
   <a class="boton chico" href="#pedido">Pedir turno</a>
+  <button class="abre-menu" type="button" popovertarget="menu">Menú</button>
 </header>
 
 <main>
@@ -79,26 +94,26 @@ ${d.esDemo ? '<meta name="robots" content="noindex">' : ''}
     <p>Elegí tres cosas y te armamos el mensaje. Vos solo lo enviás.</p>
   </div>
   <div class="preguntas-turno">
-    <fieldset class="motivos" data-paso="motivo">
+    <fieldset class="motivos" data-paso="motivo" role="radiogroup" aria-required="true" aria-describedby="error-motivo">
       <legend>¿Qué te pasa?</legend>
+      <p class="error" id="error-motivo" hidden>Elegí un motivo para que sepamos cuánto tiempo reservar.</p>
       <div class="opciones">${d.motivos.map((m) => `<label class="opcion"><input type="radio" name="motivo" value="${e(m.mensaje)}" data-id="${m.id}"><span><b>${e(m.texto)}</b><small><i>${e(m.detalle)}</i></small>${objeto(m.imagen, ...medidas(m.imagen))}</span></label>`).join('')}</div>
-      <p class="error" hidden>Elegí un motivo para que sepamos cuánto tiempo reservar.</p>
       <p class="urgencia" id="urgencia" role="status" hidden>Si tenés fiebre, la cara hinchada o te cuesta tragar o respirar, no esperes el turno: andá ya a una guardia.</p>
     </fieldset>
-    <fieldset data-paso="cobertura">
+    <fieldset data-paso="cobertura" role="radiogroup" aria-required="true" aria-describedby="error-cobertura">
       <legend>¿Cómo te atendés?</legend>
+      <p class="error" id="error-cobertura" hidden>Elegí cómo te atendés.</p>
       <div class="opciones segmento">${radio('cobertura', 'Particular', 'Particular')}${radio('cobertura', 'obra', 'Con obra social')}</div>
-      <p class="error" hidden>Elegí cómo te atendés.</p>
     </fieldset>
-    <fieldset data-paso="horario">
+    <fieldset data-paso="horario" role="radiogroup" aria-required="true" aria-describedby="error-horario">
       <legend>¿Cuándo te queda bien?</legend>
+      <p class="error" id="error-horario" hidden>Elegí un horario.</p>
       <div class="opciones segmento">${radio('horario', 'Lo antes posible', 'Lo antes posible')}${radio('horario', 'A la mañana', 'A la mañana')}${radio('horario', 'A la tarde', 'A la tarde')}</div>
-      <p class="error" hidden>Elegí un horario.</p>
     </fieldset>
-    <fieldset class="obras" id="campo-obra" hidden>
+    <fieldset class="obras" id="campo-obra" hidden role="radiogroup" aria-required="true" aria-describedby="error-obra">
       <legend>¿Cuál tenés?</legend>
+      <p class="error" id="error-obra" hidden>Elegí tu obra social o prepaga.</p>
       <div class="opciones">${d.obrasSociales.map((o) => `<label class="opcion"><input type="radio" name="obra" value="${e(o.nombre)}"><span><img src="logos/${o.logo}" alt="${o.conNombre ? '' : e(o.nombre)}">${o.conNombre ? `<b>${e(o.nombre)}</b>` : ''}</span></label>`).join('')}<label class="opcion"><input type="radio" name="obra" value="Otra"><span><b>Otra</b></span></label></div>
-      <p class="error" hidden>Elegí tu obra social o prepaga.</p>
     </fieldset>
   </div>
   <div class="chat">
@@ -113,6 +128,15 @@ ${d.esDemo ? '<meta name="robots" content="noindex">' : ''}
     </div>
   </div>
 </form>
+
+<section id="coberturas" class="coberturas">
+  <div>
+    <h2>Obras sociales y prepagas</h2>
+    <p>Tocá la tuya y la sumamos a tu pedido de turno.</p>
+    <p class="fecha">Lista ${d.esDemo ? 'de ejemplo, ' : ''}actualizada en ${e(d.obrasActualizado)}. La cobertura depende de tu plan: te la confirmamos antes de que vengas. También atendemos de forma particular.</p>
+  </div>
+  <ul>${d.obrasSociales.map((o) => `<li><a href="#pedido" data-obra="${e(o.nombre)}"${o.conNombre ? ' class="con-nombre"' : ''}><img src="logos/${o.logo}" alt="${o.conNombre ? '' : e(o.nombre)}" loading="lazy">${o.conNombre ? `<span>${e(o.nombre)}</span>` : ''}</a></li>`).join('')}</ul>
+</section>
 
 <div class="franja"><div class="macro"><img src="cuadros/macro.webp" width="1500" height="1200" loading="lazy" alt="Primer plano del esmalte de una muela en 3D"></div></div>
 
@@ -155,15 +179,6 @@ ${d.esDemo ? '<meta name="robots" content="noindex">' : ''}
   ${nota('en lugar de los dibujos van las fotos reales, con la matrícula de cada profesional.')}
 </section>
 
-<section id="coberturas" class="coberturas">
-  <div>
-    <h2>Obras sociales y prepagas</h2>
-    <p>Tocá la tuya y la sumamos a tu pedido de turno.</p>
-    <p class="fecha">Lista ${d.esDemo ? 'de ejemplo, ' : ''}actualizada en ${e(d.obrasActualizado)}. La cobertura depende de tu plan: te la confirmamos antes de que vengas. También atendemos de forma particular.</p>
-  </div>
-  <ul>${d.obrasSociales.map((o) => `<li><a href="#pedido" data-obra="${e(o.nombre)}"${o.conNombre ? ' class="con-nombre"' : ''}><img src="logos/${o.logo}" alt="${o.conNombre ? '' : e(o.nombre)}" loading="lazy">${o.conNombre ? `<span>${e(o.nombre)}</span>` : ''}</a></li>`).join('')}</ul>
-</section>
-
 <section class="preguntas">
   <div class="preguntas-titulo">
     <h2>Antes de venir</h2>
@@ -194,13 +209,17 @@ ${d.esDemo ? '<meta name="robots" content="noindex">' : ''}
   <div class="pie-datos">
     <p class="pie-frase">¿Te guardamos un lugar?</p>
     <a class="boton oscuro" href="#pedido">Pedir turno</a>
-    <nav aria-label="Secciones"><a href="#tratamientos">Tratamientos</a><a href="#visita">Primera visita</a><a href="#equipo">Equipo</a><a href="#coberturas">Obras sociales</a></nav>
+    <nav aria-label="Secciones">${enlaces(['coberturas', 'tratamientos', 'visita', 'equipo'])}</nav>
     <address>${e(d.calle)} ${e(d.numero)}<br>${e(d.zona)}<br><a href="${e(dudas)}" target="_blank" rel="noopener">Escribinos por WhatsApp</a></address>
   </div>
   <p class="pie-nombre" aria-hidden="true">${[...d.nombre].map((l) => `<span>${e(l)}</span>`).join('')}</p>
   <p class="pie-legal">${e(marca)}${d.esDemo ? '. Sitio de demostración con datos ficticios.' : ''}</p>
 </footer>
-<div class="barra" id="barra"><a href="#pedido">Pedir turno</a><a href="#ubicacion">Cómo llegar</a></div>
+<div class="barra" id="barra"><a href="#pedido">Pedir turno</a><button type="button" popovertarget="menu">Menú</button></div>
+<nav class="menu" id="menu" popover aria-label="Menú">
+  ${enlaces(Object.keys(SECCIONES))}
+  <button type="button" popovertarget="menu" popovertargetaction="hide">Cerrar</button>
+</nav>
 <script src="pedido.js"></script>
 <script src="escenas.js"></script>
 <script src="secciones.js"></script>
