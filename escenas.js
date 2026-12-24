@@ -171,6 +171,12 @@
     p.replaceChildren(...palabras.flatMap((s, i) => (i ? [' ', s] : [s])));
     return palabras;
   });
+  // En pantallas angostas las etapas parecen botones, y lo son: tocar una lleva hasta ella.
+  partes.forEach((li, i) => li.addEventListener('click', () => {
+    if (quieta() || !angosta.matches) return;
+    const recorrido = implante.offsetHeight - implante.querySelector('.escena').offsetHeight;
+    scrollTo({ top: implante.getBoundingClientRect().top + scrollY + recorrido * [0.16, 0.5, 0.84][i] });
+  }));
   const macro = document.querySelector('.macro');
 
   // Se mide contra la escena y no contra la ventana, que cambia de alto con la barra del navegador.

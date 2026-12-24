@@ -162,6 +162,7 @@ legend { padding: 0; margin-bottom: 1rem; font-size: 1.375rem; font-weight: 500;
 .motivos input:checked + span::before { border-color: var(--accion); background: var(--accion); }
 .motivos input:checked + span::after { transform: rotate(42deg); }
 /* Cobertura y horario: una sola pieza partida en opciones. */
+.avance-pedido, .siguiente { display: none; }
 .segmento { flex-wrap: nowrap; gap: .25rem; padding: .25rem; border: 1px solid #A9C0C6; border-radius: 6px; background: #DCE9EB; }
 .segmento .opcion > span { display: grid; place-items: center; height: 100%; min-height: 3rem; padding: .5rem .6rem; border-radius: 4px; text-align: center; }
 .segmento input:hover + span { background: var(--blanco); }
@@ -433,8 +434,8 @@ details p { max-width: 38em; padding-bottom: 1.6rem; color: var(--gris); }
 
 /* Celulares bajos: menos altura para la pieza y una parte del implante por vez. */
 @media (max-width: 800px) and (max-height: 760px) {
-  .anima .viaje .escena { --arriba: calc(4.75rem + 30svh); }
-  .anima .viaje .pieza { top: 4.75rem; height: 33svh; }
+  .anima .viaje .escena { --arriba: calc(5.25rem + 30svh); }
+  .anima .viaje .pieza { top: 5.75rem; height: 31.5svh; }
   .paso .frase { font-size: 1.5rem; }
   .anima .indice { display: none; }
   .paso dl { margin-top: .6rem; padding-top: .6rem; }
@@ -523,6 +524,7 @@ html:not(.anima) .viaje :is(h2.gigante, .cierre) { margin-top: 4.5rem; }
   .anima .implante li { position: relative; max-width: none; padding: .7rem 0 .8rem; }
   .anima .implante li::before, .anima .implante li::after { content: ''; position: absolute; inset: 0 0 auto; height: 3px; border-radius: 2px; background: #2C5C69; }
   .anima .implante li::after { background: var(--accion); transform: scaleX(var(--p, 0)); transform-origin: left; }
+  .anima .implante li { cursor: pointer; }
   .anima .implante h3 { transition: color .4s; }
   .anima .implante li p { max-height: 0; overflow: hidden; opacity: 0; transition: max-height .5s var(--salida), opacity .3s; }
   .anima .implante .actual h3 { color: var(--accion); }
@@ -530,7 +532,7 @@ html:not(.anima) .viaje :is(h2.gigante, .cierre) { margin-top: 4.5rem; }
 }
 @media (max-width: 800px) and (max-height: 760px) {
   .anima .implante .escena { padding-block: 1rem 4.5rem; gap: .75rem; }
-  .anima .implante .pieza { height: 36svh; }
+  .anima .implante .pieza { height: 33svh; }
   .anima .implante h2 { font-size: 1.75rem; }
   .implante .aclara { font-size: .9375rem; line-height: 1.4; }
 }
@@ -580,3 +582,61 @@ html:not(.anima) .viaje :is(h2.gigante, .cierre) { margin-top: 4.5rem; }
   .anima .implante h2 { font-size: 1.5rem; }
   .anima .implante li { padding: .4rem 0 .5rem; }
 }
+
+/* Celulares: el pedido va de a una pregunta, con el mensaje a la vista mientras se arma. */
+@media (max-width: 640px) {
+  :root { --aire: 3.75rem; }
+  .pedido { gap: 1.75rem; padding-block: 3.25rem 3.5rem; }
+  .pedido-titulo p { margin-top: .75rem; font-size: 1.125rem; line-height: 1.45; }
+  .preguntas-turno { gap: 1.75rem; }
+  .avance-pedido { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+  .avance-pedido button { position: relative; width: 100%; min-height: 2.75rem; padding: .5rem 0 0; border: 0; background: none; color: var(--gris); font: 500 1rem/1.2 'Funnel Sans', sans-serif; text-align: left; cursor: pointer; }
+  .avance-pedido button:disabled { cursor: default; }
+  .avance-pedido button::before { content: ''; position: absolute; inset: 0 0 auto; height: 4px; border-radius: 2px; background: #B4CBD0; transition: background-color .3s; }
+  .avance-pedido .hecho::before { background: var(--medio); }
+  .avance-pedido [aria-current]::before { background: var(--profundo); }
+  .avance-pedido [aria-current] { color: var(--profundo); font-weight: 700; }
+  .avance-pedido .hecho { color: var(--medio); text-decoration: underline; text-underline-offset: .22em; }
+  .pedido legend:focus, .chat:focus { outline: none; }
+  .pedido:not([data-en="motivo"]) .motivos,
+  .pedido:not([data-en="cobertura"]) :is([data-paso="cobertura"], .obras),
+  .pedido:not([data-en="horario"]) [data-paso="horario"],
+  .pedido[data-en="motivo"] .chat,
+  .pedido:not([data-en="enviar"]) :is(.chat-cabeza, .chat-pie),
+  .pedido[data-en="enviar"] .preguntas-turno:has(> .urgencia[hidden]) { display: none; }
+  .siguiente { display: flex; width: 100%; }
+  .segmento .opcion { flex: 1 1 0; }
+  .urgencia { margin: 0; }
+  .pedido:not([data-en="enviar"]) .chat { border-radius: 10px; box-shadow: none; }
+  .pedido:not([data-en="enviar"]) .chat-cuerpo { padding: 1rem 1rem 1.25rem; }
+  .pedido:not([data-en="enviar"]) .chat-nota { margin-bottom: .6rem; }
+  .anima .preguntas-turno fieldset { animation: abrir .45s var(--salida); }
+
+  /* Secciones más cortas: se recorren con menos dedo. */
+  .macro { height: 46svh; }
+  .coberturas { gap: 1.75rem; }
+  .coberturas p { margin-top: .75rem; font-size: 1.125rem; line-height: 1.45; }
+  .coberturas a { height: 5.5rem; padding: .75rem; }
+  .coberturas li:first-child img { height: 3.75rem; }
+  .visita .freno { display: none; }
+  .anima .visita { height: auto; }
+  .anima .fijo { position: static; height: auto; min-height: 0; padding-block: var(--aire); }
+  .visita ol { --alto: 7rem; gap: 1.75rem; }
+  .equipo ul { gap: 1rem; margin-top: 1.75rem; }
+  .equipo li { display: grid; grid-template-columns: 9.25rem 1fr; }
+  .retrato { aspect-ratio: auto; min-height: 13rem; }
+  .retrato img { height: 100%; object-position: 50% 100%; }
+  .ficha { align-self: center; padding: 1.25rem 1rem; }
+  .equipo h3 { font-size: 1.375rem; }
+  .ficha .area { margin: .3rem 0 .75rem; padding-bottom: .75rem; font-size: 1rem; }
+  .ficha p { font-size: 1rem; line-height: 1.45; }
+  .preguntas { gap: 1.75rem; }
+  .mapa { min-height: 19rem; }
+  .lugar { padding: 2.75rem var(--margen) 3.5rem; }
+  .ubicacion dl { grid-template-columns: 1fr 1fr; gap: 1.25rem; margin: 1.75rem 0; }
+  .ubicacion dt { font-size: 1.0625rem; }
+  .ubicacion dd { font-size: 2.125rem; }
+  .lugar .boton { width: 100%; }
+  .pie nav a { display: flex; align-items: center; min-height: 2.75rem; padding: 0; }
+}
+@media (max-width: 360px) { .motivos small { display: none; } }

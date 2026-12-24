@@ -68,6 +68,7 @@
   const lista = visita.querySelector('ol');
   const fijo = visita.querySelector('.fijo');
   const pasos = [...lista.children];
+  const suelta = matchMedia('(max-width: 640px)'); // en el celular no queda fija: avanza con la página
 
   // Pie: queda debajo de la página y se descubre al llegar al final; el nombre sube letra por letra.
   const pie = document.querySelector('.pie');
@@ -84,9 +85,10 @@
     const r = visita.getBoundingClientRect();
     const altoPie = Math.min(pie.offsetHeight, innerHeight);
     const falta = document.documentElement.scrollHeight - innerHeight - scrollY;
-    const p = lim(-r.top / (r.height - fijo.offsetHeight) / 0.85);
+    const rl = lista.getBoundingClientRect();
+    const p = suelta.matches ? lim((innerHeight * 0.8 - rl.top) / rl.height) : lim(-r.top / (r.height - fijo.offsetHeight) / 0.85);
     lista.style.setProperty('--avance', p);
-    pasos.forEach((li, i) => li.classList.toggle('activo', i ? p >= i / pasos.length : r.top < innerHeight * 0.35));
+    pasos.forEach((li, i) => li.classList.toggle('activo', i || suelta.matches ? p > i / pasos.length : r.top < innerHeight * 0.35));
 
     const q = lim(1 - falta / altoPie);
     if (!q && !antesPie) return;

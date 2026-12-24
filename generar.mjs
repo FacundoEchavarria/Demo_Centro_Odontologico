@@ -96,6 +96,7 @@ ${d.esDemo ? '<meta name="robots" content="noindex">' : ''}
     <h2>Pedí tu turno por ${whatsapp}<span>WhatsApp</span></h2>
     <p>Elegí tres cosas y te armamos el mensaje. Vos solo lo enviás.</p>
   </div>
+  <ol class="avance-pedido" aria-label="Pasos del pedido">${[['motivo', 'Motivo'], ['cobertura', 'Cobertura'], ['horario', 'Horario']].map(([id, t]) => `<li><button type="button" data-ir="${id}">${t}</button></li>`).join('')}</ol>
   <div class="preguntas-turno">
     <fieldset class="motivos" data-paso="motivo" role="radiogroup" aria-required="true" aria-describedby="error-motivo">
       <legend>¿Qué te pasa?</legend>
@@ -119,7 +120,8 @@ ${d.esDemo ? '<meta name="robots" content="noindex">' : ''}
       <div class="opciones">${d.obrasSociales.map((o) => `<label class="opcion"><input type="radio" name="obra" value="${e(o.nombre)}"><span><img src="logos/${o.logo}" alt="${o.conNombre ? '' : e(o.nombre)}">${o.conNombre ? `<b>${e(o.nombre)}</b>` : ''}</span></label>`).join('')}<label class="opcion"><input type="radio" name="obra" value="Otra"><span><b>Otra</b></span></label></div>
     </fieldset>
   </div>
-  <div class="chat">
+  <button class="boton oscuro siguiente" type="button" hidden>Siguiente</button>
+  <div class="chat" tabindex="-1">
     <div class="chat-cabeza">${logo}<p>${e(marca)}<small>Chat de WhatsApp</small></p>${whatsapp}</div>
     <div class="chat-cuerpo">
       <p class="chat-nota">Así nos llega tu mensaje</p>
