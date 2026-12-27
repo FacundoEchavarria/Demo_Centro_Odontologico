@@ -5,6 +5,9 @@ export default {
   // true: muestra el aviso de demostración, las notas y evita que Google la indexe.
   esDemo: true,
 
+  // Dirección publicada, sin barra final. WhatsApp y las redes la necesitan para mostrar compartir.jpg.
+  sitio: 'https://marfil-odontologia.facundoechavarria.workers.dev',
+
   nombre: 'Marfil',
   rubro: 'Centro Odontológico',
   zona: 'Yerba Buena, Tucumán',

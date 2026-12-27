@@ -34,6 +34,15 @@ const html = `<!doctype html>
 <meta name="description" content="Consultorio odontológico en ${e(d.zona)}. Contanos qué te pasa y pedí turno por WhatsApp.">
 <meta property="og:title" content="${e(marca)}">
 <meta property="og:description" content="Contanos qué te pasa y pedí turno por WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:url" content="${d.sitio}/">
+<meta property="og:image" content="${d.sitio}/compartir.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${e(marca)}: una muela en 3D sobre fondo azul verdoso">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${d.colores.profundo}">
 ${d.esDemo ? '<meta name="robots" content="noindex">' : ''}
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(icono)}">

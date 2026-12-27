@@ -5,6 +5,7 @@ Landing de demostración para un consultorio odontológico. El consultorio, el e
 - Para verla: abrir `index.html` en el navegador.
 - Para cambiar textos, colores o datos: editar `datos.mjs` y ejecutar `node generar.mjs`.
 - Si cambia la dirección: actualizar `ubicacion` en `datos.mjs`, ejecutar `node mapa.mjs` y después `node generar.mjs`.
+- `compartir.jpg` (1200 × 630) es la imagen que aparece al mandar el enlace por WhatsApp o redes. Para otro consultorio, reemplazarla y cambiar `sitio` en `datos.mjs`.
 - `cuadros/` tiene las animaciones 3D ya listas y `3d/`, los archivos de Blender para volver a generarlas.
 
 ## Publicar en Cloudflare

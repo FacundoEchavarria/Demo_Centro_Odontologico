@@ -6,7 +6,7 @@ process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 await import('./generar.mjs');
 
 const destino = 'publico';
-const incluir = ['index.html', 'estilos.css', 'escenas.js', 'pedido.js', 'secciones.js', 'cuadros', 'fuentes', 'logos'];
+const incluir = ['index.html', 'compartir.jpg', 'estilos.css', 'escenas.js', 'pedido.js', 'secciones.js', 'cuadros', 'fuentes', 'logos'];
 await rm(destino, { recursive: true, force: true });
 await mkdir(destino);
 for (const ruta of incluir) await cp(ruta, `${destino}/${ruta}`, { recursive: true });
