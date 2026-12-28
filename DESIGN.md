@@ -10,7 +10,7 @@
 - **Navegación:** en pantallas anchas la cabecera vuelve al subir. En el celular el menú está en la barra de abajo, para no tapar las escenas fijas.
 - **Celular (hasta 640 px):** el pedido de turno va de a una pregunta y pasa solo a la siguiente; las etiquetas de arriba permiten volver. Solo la muela y el implante quedan fijos al bajar: el resto se recorre normal.
 - **WhatsApp:** el verde y el logo se usan solo en los botones y títulos que abren WhatsApp.
-- **Logos de obras sociales:** en `logos/`, tomados de los sitios de cada marca y sobre fondo blanco.
+- **Obras sociales:** van con su nombre escrito, sin logos, porque son marcas de cada empresa.
 - **Mapa:** calles reales de OpenStreetMap con los colores del sitio. No quitar el crédito.
 - **3D:** modelos propios hechos con Blender. Los archivos para volver a generarlos están en `3d/` y los cuadros listos en `cuadros/`.
 - **Evitar:** fotos de archivo, colores de juguete y datos inventados.

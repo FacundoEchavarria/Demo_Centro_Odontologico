@@ -167,15 +167,13 @@ legend { padding: 0; margin-bottom: 1rem; font-size: 1.375rem; font-weight: 500;
 .segmento .opcion > span { display: grid; place-items: center; height: 100%; min-height: 3rem; padding: .5rem .6rem; border-radius: 4px; text-align: center; }
 .segmento input:hover + span { background: var(--blanco); }
 .segmento input:checked + span { background: var(--profundo); color: var(--blanco); }
-/* Obra social: mismas tarjetas que los motivos, con el logo de cada una. */
+/* Obra social: mismas tarjetas que los motivos, con el nombre de cada una. */
 .obras { grid-column: 1 / -1; }
 .anima .obras { animation: abrir .6s var(--salida); }
 @keyframes abrir { from { opacity: 0; transform: translateY(-.75rem); } }
 .obras .opciones { display: grid; grid-template-columns: repeat(4, 1fr); }
 .obras .opcion:last-child { grid-column: span 2; }
 .obras .opcion > span { position: relative; display: flex; align-items: center; justify-content: center; gap: .5rem; height: 4.75rem; padding: .5rem .75rem .5rem 2.4rem; border: 1px solid #A9C0C6; border-radius: 6px; background: var(--blanco); }
-.obras img { min-width: 0; max-width: 100%; height: 1.75rem; object-fit: contain; }
-.obras .opcion:first-child img { height: 3.4rem; }
 .obras b { font-size: 1rem; font-weight: 600; line-height: 1.15; }
 .obras input:hover + span { border-color: var(--medio); box-shadow: inset 0 0 0 1px var(--medio); }
 .obras input:checked + span { border-color: var(--profundo); box-shadow: inset 0 0 0 2px var(--profundo); }
@@ -314,12 +312,9 @@ html:not(.anima) .panel img { top: 0; left: 50%; height: 19rem; translate: -50% 
 .coberturas p { margin-top: 1.25rem; font-size: 1.1875rem; }
 .coberturas .fecha { max-width: 32em; color: #D3E5E8; font-size: 1rem; }
 .coberturas ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
-.coberturas a { display: flex; align-items: center; justify-content: center; gap: .75rem; height: clamp(7rem, 12vw, 10.5rem); padding: 1.25rem; border-radius: 6px; background: var(--blanco); color: #4A4A4F; text-decoration: none; transition: translate .5s var(--salida), box-shadow .5s var(--salida); }
+.coberturas a { display: flex; align-items: center; justify-content: center; height: clamp(7rem, 12vw, 10.5rem); padding: 1.25rem; border-radius: 6px; background: var(--blanco); color: var(--profundo); font: 600 clamp(1.125rem, 1.8vw, 1.625rem)/1.15 'Funnel Sans', sans-serif; text-align: center; text-decoration: none; transition: translate .5s var(--salida), box-shadow .5s var(--salida); }
 .coberturas a:hover { translate: 0 -4px; box-shadow: 0 16px 28px -14px rgb(0 0 0 / .5); }
 .coberturas a:focus-visible { outline-color: var(--accion); }
-.coberturas img { max-width: min(100%, 11rem); height: clamp(2rem, 3.4vw, 3rem); object-fit: contain; }
-.coberturas li:first-child img { height: clamp(4rem, 7vw, 6rem); }
-.con-nombre span { font: 600 clamp(1.0625rem, 1.5vw, 1.375rem)/1.1 'Funnel Sans', sans-serif; }
 
 /* Preguntas */
 .preguntas { display: grid; grid-template-columns: 1fr 1.7fr; gap: 3rem clamp(2.5rem, 5vw, 5rem); align-items: start; padding: var(--aire) max(var(--margen), calc((100vw - 90rem) / 2)); }
@@ -617,7 +612,6 @@ html:not(.anima) .viaje :is(h2.gigante, .cierre) { margin-top: 4.5rem; }
   .coberturas { gap: 1.75rem; }
   .coberturas p { margin-top: .75rem; font-size: 1.125rem; line-height: 1.45; }
   .coberturas a { height: 5.5rem; padding: .75rem; }
-  .coberturas li:first-child img { height: 3.75rem; }
   .visita .freno { display: none; }
   .anima .visita { height: auto; }
   .anima .fijo { position: static; height: auto; min-height: 0; padding-block: var(--aire); }

@@ -6,7 +6,7 @@ process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 await import('./generar.mjs');
 
 const destino = 'publico';
-const incluir = ['index.html', 'compartir.jpg', 'estilos.css', 'escenas.js', 'pedido.js', 'secciones.js', 'cuadros', 'fuentes', 'logos'];
+const incluir = ['index.html', 'compartir.jpg', 'estilos.css', 'escenas.js', 'pedido.js', 'secciones.js', 'cuadros', 'fuentes'];
 await rm(destino, { recursive: true, force: true });
 await mkdir(destino);
 for (const ruta of incluir) await cp(ruta, `${destino}/${ruta}`, { recursive: true });
@@ -19,15 +19,13 @@ await writeFile(`${destino}/_headers`, `/*
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 /cuadros/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=604800
-/logos/*
-  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
 /fuentes/*
   Cache-Control: public, max-age=31536000, immutable
 `);
 
 // Control: todo archivo nombrado en la página tiene que estar en la carpeta.
 const textos = await Promise.all(['index.html', 'estilos.css'].map((f) => readFile(`${destino}/${f}`, 'utf8')));
-const usados = new Set(textos.join('\n').match(/(?:cuadros|logos|fuentes)\/[\w/-]+\.\w+|(?<=src=")\w+\.js/g));
+const usados = new Set(textos.join('\n').match(/(?:cuadros|fuentes)\/[\w/-]+\.\w+|(?<=src=")\w+\.js/g));
 for (const f of usados) await stat(`${destino}/${f}`);
 
 const archivos = (await readdir(destino, { recursive: true, withFileTypes: true })).filter((f) => f.isFile());

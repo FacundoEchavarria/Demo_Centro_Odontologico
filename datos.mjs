@@ -87,15 +87,8 @@ export default {
     { nombre: 'Dra. Paz Modelo', imagen: 'paz', area: 'Ortodoncia y chicos', texto: 'Alinea dientes y acompaña a los más chicos en sus primeras visitas.' },
   ],
 
-  // logo: archivo en logos/. conNombre: escribe el nombre al lado cuando el logo es solo un símbolo.
-  obrasSociales: [
-    { nombre: 'Subsidio de Salud', logo: 'ipsst.png' },
-    { nombre: 'OSDE', logo: 'osde.png' },
-    { nombre: 'Swiss Medical', logo: 'swiss-medical.png', conNombre: true },
-    { nombre: 'Sancor Salud', logo: 'sancor-salud.svg' },
-    { nombre: 'Medifé', logo: 'medife.svg' },
-    { nombre: 'Galeno', logo: 'galeno.png' },
-  ],
+  // Van solo con el nombre: los logos son marcas de cada empresa.
+  obrasSociales: ['Subsidio de Salud', 'OSDE', 'Swiss Medical', 'Sancor Salud', 'Medifé', 'Galeno'],
   obrasActualizado: 'diciembre de 2026',
 
   preguntas: [

@@ -126,7 +126,7 @@ ${d.esDemo ? '<meta name="robots" content="noindex">' : ''}
     <fieldset class="obras" id="campo-obra" hidden role="radiogroup" aria-required="true" aria-describedby="error-obra">
       <legend>¿Cuál tenés?</legend>
       <p class="error" id="error-obra" hidden>Elegí tu obra social o prepaga.</p>
-      <div class="opciones">${d.obrasSociales.map((o) => `<label class="opcion"><input type="radio" name="obra" value="${e(o.nombre)}"><span><img src="logos/${o.logo}" alt="${o.conNombre ? '' : e(o.nombre)}">${o.conNombre ? `<b>${e(o.nombre)}</b>` : ''}</span></label>`).join('')}<label class="opcion"><input type="radio" name="obra" value="Otra"><span><b>Otra</b></span></label></div>
+      <div class="opciones">${d.obrasSociales.map((o) => `<label class="opcion"><input type="radio" name="obra" value="${e(o)}"><span><b>${e(o)}</b></span></label>`).join('')}<label class="opcion"><input type="radio" name="obra" value="Otra"><span><b>Otra</b></span></label></div>
     </fieldset>
   </div>
   <button class="boton oscuro siguiente" type="button" hidden>Siguiente</button>
@@ -149,7 +149,7 @@ ${d.esDemo ? '<meta name="robots" content="noindex">' : ''}
     <p>Tocá la tuya y la sumamos a tu pedido de turno.</p>
     <p class="fecha">Lista ${d.esDemo ? 'de ejemplo, ' : ''}actualizada en ${e(d.obrasActualizado)}. La cobertura depende de tu plan: te la confirmamos antes de que vengas. También atendemos de forma particular.</p>
   </div>
-  <ul>${d.obrasSociales.map((o) => `<li><a href="#pedido" data-obra="${e(o.nombre)}"${o.conNombre ? ' class="con-nombre"' : ''}><img src="logos/${o.logo}" alt="${o.conNombre ? '' : e(o.nombre)}" loading="lazy">${o.conNombre ? `<span>${e(o.nombre)}</span>` : ''}</a></li>`).join('')}</ul>
+  <ul>${d.obrasSociales.map((o) => `<li><a href="#pedido" data-obra="${e(o)}">${e(o)}</a></li>`).join('')}</ul>
 </section>
 
 <div class="franja"><div class="macro"><img src="cuadros/macro.webp" width="1500" height="1200" loading="lazy" alt="Primer plano del esmalte de una muela en 3D"></div></div>

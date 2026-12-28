@@ -142,7 +142,7 @@ menu.addEventListener('click', (ev) => { if (ev.target.closest('a')) menu.hidePo
 
 actualizar();
 
-// Las cartas de tratamientos y los logos completan el pedido y llevan al formulario.
+// Las cartas de tratamientos y las obras sociales completan el pedido y llevan al formulario.
 const elegir = (campo) => {
   campo.checked = true;
   irAlPaso(porResponder(), false);
